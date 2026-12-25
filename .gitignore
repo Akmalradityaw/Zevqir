@@ -1,0 +1,15 @@
+# Build outputs
+build/
+*.o
+*.out
+
+# Local indexing & editor temp files
+.codegraph/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Debug / sanitizer logs
+*.log
+vgcore.*

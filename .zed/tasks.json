@@ -1,0 +1,12 @@
+[
+  {
+    "label": "Build & Run Zevqir",
+    "command": "make && ./build/zevqir run examples/api.zvk",
+    "reveal": "always"
+  },
+  {
+    "label": "Clean Build",
+    "command": "make clean",
+    "reveal": "always"
+  }
+]
