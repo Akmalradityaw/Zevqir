@@ -1,12 +1,27 @@
 [
   {
-    "label": "Build & Run Zevqir",
-    "command": "make && ./build/zevqir run examples/api.zvk",
-    "reveal": "always"
+    "label": "Zevqir: Build",
+    "command": "make",
+    "args": ["all"]
   },
   {
-    "label": "Clean Build",
-    "command": "make clean",
-    "reveal": "always"
+    "label": "Zevqir: Debug Build (ASan/UBSan)",
+    "command": "make",
+    "args": ["debug"]
+  },
+  {
+    "label": "Zevqir: Test",
+    "command": "make",
+    "args": ["test"]
+  },
+  {
+    "label": "Zevqir: Valgrind",
+    "command": "make",
+    "args": ["valgrind"]
+  },
+  {
+    "label": "Zevqir: Clean",
+    "command": "make",
+    "args": ["clean"]
   }
 ]
