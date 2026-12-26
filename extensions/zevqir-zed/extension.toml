@@ -1,11 +1,15 @@
 id = "zevqir"
 name = "Zevqir"
-version = "0.1.0"
+version = "0.2.0"
 schema_version = 1
 authors = ["Akmal Raditya"]
-description = "Language support and Tree-sitter syntax highlighting for Zevqir (.zvk)"
+description = "Language support, Tree-sitter highlighting, and LSP adapter for Zevqir (.zvk)"
 repository = "https://github.com/Akmalradityaw/Zevqir"
 
 [grammars.zevqir]
 repository = "https://github.com/Akmalradityaw/tree-sitter-zevqir"
 rev = "bd402702a64868eeb31fec002f69b32c037f71ca"
+
+[language_servers.zevqir]
+name = "Zevqir LSP"
+language = "Zevqir"
