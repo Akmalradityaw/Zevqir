@@ -250,6 +250,7 @@ static AstNode *parse_primary(Parser *p) {
         return arr;
     }
     if (p_match(p, TOKEN_LBRACE)) return parse_map_lit(p);
+    if (p_match(p, TOKEN_FN)) return p_parse_fn_expr(p);
     p_error(p, DIAG_SYNTAX, p->curr.line, p->curr.col, "expected expression");
     return NULL;
 }

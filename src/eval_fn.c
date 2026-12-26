@@ -1,8 +1,10 @@
 #define _XOPEN_SOURCE 700
 #include "eval.h"
 #include "builtins.h"
+#include "closure.h"
 #include "map.h"
 #include "parser.h"
+#include "pkg.h"
 
 #ifdef _WIN32
 #define Z_PATH_MAX _MAX_PATH
@@ -106,9 +108,10 @@ int eval_call_fn(EvalContext *ctx, const AstNode *decl, ZInstance *self_inst,
     /* Propagate mutations to self back to caller's instance */
     if (offset == 1 && rc == 0) {
         EnvEntry *se = env_lookup_local(&local, "self");
-        if (se && se->val.kind == TYPE_STRUCT && se->val.as.inst) {
+        ZValue *sp = se ? env_entry_ptr(se) : NULL;
+        if (sp && sp->kind == TYPE_STRUCT && sp->as.inst) {
             map_free(self_inst->fields);
-            self_inst->fields = map_clone(se->val.as.inst->fields);
+            self_inst->fields = map_clone(sp->as.inst->fields);
         }
     }
 
@@ -148,6 +151,70 @@ int eval_call_fn(EvalContext *ctx, const AstNode *decl, ZInstance *self_inst,
                  "function '%s' finished without returning %s", fname, type_name(expected_ret));
         return -1;
     }
+    *out = value_null();
+    return 0;
+}
+
+int eval_call_closure(EvalContext *ctx, ZClosure *cl, const ZValue *args, size_t argc,
+                      ZValue *out, Diagnostic *err, int call_line, int call_col) {
+    if (!cl || !cl->decl) {
+        diag_set(err, DIAG_RUNTIME, ctx->current_file, call_line, call_col, "invalid closure");
+        return -1;
+    }
+    const AstNode *decl = cl->decl;
+    if (argc != decl->as.fn_decl.pcount) {
+        diag_set(err, DIAG_TYPE, ctx->current_file, call_line, call_col,
+                 "closure expects %zu args, got %zu", decl->as.fn_decl.pcount, argc);
+        return -1;
+    }
+    if (ctx->call_depth >= ZEVQIR_MAX_CALL_DEPTH) {
+        diag_set(err, DIAG_RUNTIME, ctx->current_file, call_line, call_col,
+                 "stack overflow (max depth %d)", ZEVQIR_MAX_CALL_DEPTH);
+        return -1;
+    }
+    ctx->frames[ctx->call_depth].name = decl->as.fn_decl.name ? decl->as.fn_decl.name : "<anon>";
+    ctx->frames[ctx->call_depth].file = ctx->current_file;
+    ctx->frames[ctx->call_depth].line = call_line;
+    ctx->call_depth++;
+
+    Env cap_env;
+    env_init(&cap_env, &ctx->root_env);
+    for (size_t i = 0; i < cl->cap_count; i++) {
+        env_define_cell(&cap_env, cl->caps[i].name, cl->caps[i].declared_type,
+                        cl->caps[i].is_const, cl->caps[i].cell);
+    }
+    Env local;
+    env_init(&local, &cap_env);
+    for (size_t i = 0; i < argc; i++) {
+        const AstParam *pm = &decl->as.fn_decl.params[i];
+        ZTypeKind pt = pm->type_name ? type_from_name(pm->type_name) : TYPE_ANY;
+        if (env_define(&local, pm->name, pt, 0, value_clone(&args[i]),
+                       err, ctx->current_file, call_line, call_col) != 0) {
+            env_free(&local); env_free(&cap_env); ctx->call_depth--; return -1;
+        }
+    }
+    Env *saved_env = ctx->env;
+    ControlSignal saved_ctrl = ctx->ctrl;
+    ZValue saved_ret = ctx->ret_val;
+    ctx->env = &local;
+    ctx->ctrl = CTRL_NONE;
+    ctx->ret_val = value_void();
+    int rc = eval_block(ctx, &decl->as.fn_decl.body->as.block, &local, err);
+    ControlSignal sig = ctx->ctrl;
+    ZValue res = ctx->ret_val;
+    ctx->env = saved_env;
+    ctx->ctrl = saved_ctrl;
+    ctx->ret_val = saved_ret;
+    env_free(&local);
+    env_free(&cap_env);
+    ctx->call_depth--;
+    if (rc != 0) {
+        value_free(&res);
+        if (sig == CTRL_THROW) ctx->ctrl = CTRL_THROW;
+        return -1;
+    }
+    if (sig == CTRL_RETURN) { *out = res; return 0; }
+    value_free(&res);
     *out = value_null();
     return 0;
 }
@@ -192,7 +259,11 @@ int eval_import(EvalContext *ctx, const char *rel_path, int line, int col, Diagn
         return -1;
     }
     char *joined = NULL;
-    if (is_abs_path(rel_path)) {
+    if (strncmp(rel_path, "pkg:", 4) == 0) {
+        char pkg_file[512];
+        if (pkg_resolve_import(ctx->current_file, rel_path + 4, pkg_file, sizeof(pkg_file), err) != 0) return -1;
+        joined = dup_cstr(pkg_file);
+    } else if (is_abs_path(rel_path)) {
         joined = dup_cstr(rel_path);
     } else {
         char *dir = dirname_dup(ctx->current_file ? ctx->current_file : ".");

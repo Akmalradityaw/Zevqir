@@ -42,6 +42,7 @@ AstNode *p_parse_do_while(Parser *p);
 AstNode *p_parse_for(Parser *p);
 AstNode *p_parse_try(Parser *p);
 AstNode *p_parse_fn(Parser *p);
+AstNode *p_parse_fn_expr(Parser *p);
 AstNode *p_parse_struct(Parser *p);
 
 #endif /* ZEVQIR_PARSER_H */

@@ -1,4 +1,5 @@
 #include "repl.h"
+#include "closure.h"
 #include "eval.h"
 #include "parser.h"
 #include "version.h"
@@ -68,7 +69,7 @@ static int handle_cmd(EvalContext *ctx, const char *cmd, int *quit) {
         }
         for (size_t i = 0; i < ctx->root_env.count; i++) {
             const EnvEntry *e = &ctx->root_env.items[i];
-            char *vs = value_to_cstr(&e->val);
+            char *vs = value_to_cstr(e->cell ? &e->cell->val : &e->val);
             printf("%s : %s = %s\n", e->name, type_name(e->declared_type), vs ? vs : "");
             free(vs);
         }

@@ -8,6 +8,7 @@
 typedef struct ZArray ZArray;
 typedef struct ZMap ZMap;
 typedef struct ZInstance ZInstance;
+typedef struct ZClosure ZClosure;
 
 typedef struct {
     char *data;
@@ -25,6 +26,7 @@ typedef struct {
         ZArray *arr;
         ZMap *map;
         ZInstance *inst;
+        ZClosure *func;
     } as;
 } ZValue;
 
@@ -39,6 +41,7 @@ ZValue value_void(void);
 ZValue value_array(ZArray *arr);
 ZValue value_map(ZMap *map);
 ZValue value_instance(ZInstance *inst);
+ZValue value_func(ZClosure *cl);
 
 ZValue value_clone(const ZValue *v);
 void value_free(ZValue *v);
