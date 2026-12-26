@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.0.0
+- Menutup seluruh status `[Partial]` dari `v2.0.0`:
+  - `v2.1.0`: middleware HTTP `.zvk` (`http_use("before"|"after", fn)`), `req["headers"]`, `req["cookies"]`, header respons + CRLF guard, `http_cors()`.
+  - `v2.2.0`: event loop non-blocking lintas OS (`epoll` Linux + `WSAPoll` Windows), idle timeout 5s, batas koneksi (`503`).
+  - `v2.3.0`: anonymous `fn` & lexical closure mutable (upvalue `ZCell`), bytecode VM penuh, format disk `.zbc` (header 24B + CRC32 + file table + RLE `lines[]`), `zevqir compile`, parity `18/18`.
+- `v2.4.0`: stdlib produktivitas (`time_now_ms`, `time_sleep_ms`, `date_format`, `path_join`/`dir`/`base`/`ext`, `os_platform`, `fs_mkdir`/`remove`/`list`, `str_match` glob + `regex_match`).
+- `v2.5.0`: linter statis (`LINT_UNUSED_VAR`, `LINT_UNREACHABLE`, suppress prefix `_`), `--json`, `--deny-warnings`.
+- `v2.6.0`: pemecahan `src/cli_dispatch.c` + package manager lokal (`zevqir.toml`, `zevqir.lock`, `init`/`add`/`install`/`pkg list`, `import "pkg:<name>"`, validasi nama anti path traversal).
+- `v2.7.0`: adapter WASM Zed LSP (`extensions/zevqir-zed/{Cargo.toml,src/lib.rs}`), `redactions.scm`, sinkronisasi syntax VS Code & `zevqir.toml`.
+- `v2.8.0`: LSP v2 (`documentSymbol`, `formatting`, `rename`, `signatureHelp`, `semanticTokens/full`) + suite `tests/test_lsp.py`.
+- `v2.9.0`: HTTP client (`http_get`/`http_post`, reject `https://` sampai TLS `v4.6.0`), wrapper SQLite parameterized opsional (`WITH_SQLITE=1`), dan generator dokumentasi `zevqir doc`.
+
 ## v2.0.1
 - Portabilitas Windows native (`#ifdef _WIN32`): `_fullpath`/pemisah path Windows di `src/eval_fn.c`, Winsock2 penuh (`WSAStartup`/`WSACleanup`, `send`/`recv`, `closesocket`, `QueryPerformanceCounter`) di `src/http_server.c`, dan mode binary stdio di `src/lsp.c`.
 - Target `make windows` standalone (`x86_64-w64-mingw32-gcc -static -lws2_32 -lm`) tanpa ketergantungan DLL MinGW.

@@ -1,4 +1,4 @@
-# Roadmap Pengembangan Zevqir (`v0.1.0` sampai `v2.0.0`)
+# Roadmap Pengembangan Zevqir (`v0.1.0` sampai `v5.0.0`)
 
 **Zevqir** (ekstensi resmi `.zvk`) adalah bahasa pemrograman yang dibangun dari nol dengan **C11** di WSL2 Debian 13 (monorepo `~/my-lang`), tanpa dependensi pihak ketiga untuk runtime inti.
 
@@ -37,6 +37,15 @@ Arah utama roadmap ini: pengguna harus bisa menulis file `.zvk`, menjalankannya 
         |
         v
 [Fase 9: v1.6-2.0] .env, Test Runner, Worker Pool, Bytecode VM, Rilis v2.0.0
+        |
+        v
+[Fase 10-11: v2.1-3.0] Middleware, epoll/WSAPoll, .zbc Penuh, Pkg, IDE, SQLite
+        |
+        v
+[Fase 12-13: v3.1-4.0] ZFrame Desktop GUI (ala JFrame): Win32, GTK3/X11, Headless
+        |
+        v
+[Fase 14-15: v4.1-5.0] DAP, Extensions, WS/TLS, Native FFI, Bundler, Rilis v5.0.0
 ```
 
 ---
@@ -94,12 +103,12 @@ Hasil audit repo menunjukkan bahwa sintaks `.zvk` yang sudah ada di `examples/ap
 | `v1.1.0` | Fase 8 | Socket & HTTP Parser | TCP socket POSIX, HTTP/1.1 parser dengan `Content-Length` penuh | 6 | `[Done]` |
 | `v1.2.0` | Fase 8 | Route Handler `.zvk` | Router `GET`/`POST`/`PUT`/`DELETE` memanggil fungsi/blok `.zvk` | 6 | `[Done]` |
 | `v1.3.0` | Fase 8 | Param, Query & Status | Path param `:id`, query parser, status `200`/`400`/`404`/`405`/`500`, `Allow` | 6 | `[Done]` |
-| `v1.4.0` | Fase 8 | Middleware & Debug | Middleware `before`/`after`, log request ASCII, endpoint `/_debug` | 6 | `[Partial]` |
+| `v1.4.0` | Fase 8 | Middleware & Debug | Middleware `before`/`after`, log request ASCII, endpoint `/_debug` | 6 | `[Done]` |
 | `v1.5.0` | Fase 8 | JSON API & Shutdown | Body JSON terintegrasi, `json_escape`, `SIGINT`/`SIGTERM` graceful shutdown | 6 | `[Done]` |
 | `v1.6.0` | Fase 9 | Config & `.env` | Parser `.env`, `env_get`, mode dev/prod | 5 | `[Done]` |
 | `v1.7.0` | Fase 9 | Test Runner & Tooling | `zevqir test`, `zevqir check`, `zevqir fmt` dasar | 6 | `[Done]` |
-| `v1.8.0` | Fase 9 | Worker & `poll`/`epoll` | Non-blocking I/O loop dan worker pool terbatas Linux | 6 | `[Partial]` |
-| `v1.9.0` | Fase 9 | Bytecode VM (`.zbc`) | Evaluasi & compiler tree-walk ke bytecode VM stack-based | 7 | `[Partial]` |
+| `v1.8.0` | Fase 9 | Worker & `poll`/`epoll` | Non-blocking I/O loop dan worker pool terbatas Linux | 6 | `[Done]` |
+| `v1.9.0` | Fase 9 | Bytecode VM (`.zbc`) | Evaluasi & compiler tree-walk ke bytecode VM stack-based | 7 | `[Done]` |
 | `v2.0.0` | Fase 9 | Hardening & Rilis v2 | Audit keamanan HTTP/parser, soak test, rilis stabil bahasa + backend | 7 | `[Done]` |
 
 
@@ -2229,3 +2238,1668 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 - **MAJOR (`X.0.0`)**: milestone arsitektur utama (`v1.0.0` stabil bahasa inti terminal, `v2.0.0` stabil bahasa umum + runtime backend).
 - **MINOR (`0.X.0` / `1.X.0`)**: penambahan modul atau kemampuan bahasa baru yang kompatibel dengan seri sebelumnya.
 - **PATCH (`X.Y.Z`)**: perluasan granular dalam fase yang sama, perbaikan bug, keamanan memori, dan audit tanpa mematahkan fitur yang sudah ada.
+
+
+---
+
+# Lanjutan Roadmap Zevqir (`v2.0.1` sampai `v5.0.0`)
+
+Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompati minor**: `v2.1.0`, `v2.2.0`, `v2.3.0`, ..., `v2.9.0`, `v3.0.0`, `v3.1.0`, ..., `v3.9.0`, `v4.0.0`, `v4.1.0`, ..., `v4.9.0`, `v5.0.0`. Seluruh **Aturan Eksekusi untuk AI Agent** (file utuh, `<= 300 LOC`, `clang -std=c11 -Wall -Wextra -Werror -pedantic`, ASan/UBSan/Valgrind, output ASCII murni tanpa emoji) tetap berlaku penuh.
+
+---
+
+## Tabel Master Roadmap Lanjutan (`v2.0.1` sampai `v5.0.0`)
+
+| Versi | Fase | Tema | Fitur Inti | Estimasi File | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `v2.0.1` | Fase 10 | Windows Native & Installer | Winsock2 penuh, `_fullpath`, binary LSP stdio, `-static`, Inno Setup, Release CI | 10 | `[Done]` |
+| `v2.1.0` | Fase 10 | Middleware HTTP & Cookies | Hook `before`/`after` `.zvk`, header/cookie request & response, CORS helper | 6 | `[Done]` |
+| `v2.2.0` | Fase 10 | Event Loop Non-Blocking | Multiplexing `epoll` (Linux) + `WSAPoll` (Windows), idle timeout, batas koneksi | 6 | `[Done]` |
+| `v2.3.0` | Fase 10 | Bytecode VM Penuh (`.zbc`) & Closure | Anonymous `fn` + upvalue closure, tabel baris RLE `.zbc`, parity 100% | 9 | `[Done]` |
+| `v2.4.0` | Fase 10 | Stdlib Produktivitas | `datetime`, `path_*`, `fs_list`/`fs_mkdir`/`fs_remove`, glob/regex dasar, `os_*` | 7 | `[Done]` |
+| `v2.5.0` | Fase 10 | Diagnostik & Lint Lanjutan | Stack trace penuh `file:line:col`, lint unused var/unreachable, `--json` CLI | 6 | `[Done]` |
+| `v2.6.0` | Fase 11 | Package Manager Lokal | `zevqir.toml`, `init`/`add`/`install`/`update`, `zevqir.lock`, cache `~/.zevqir/pkg` | 8 | `[Done]` |
+| `v2.7.0` | Fase 11 | Ekstensi Zed & VS Code v1.5 | Adapter Rust WASM Zed LSP, `redactions.scm`, sinkronisasi highlight & snippet | 8 | `[Done]` |
+| `v2.8.0` | Fase 11 | LSP v2 (`zevqir lsp`) | Semantic tokens, signature help, rename simbol, formatting, diagnostik lintas `import` | 7 | `[Done]` |
+| `v2.9.0` | Fase 11 | SQLite, HTTP Client & Doc | Adapter SQLite opsional, `http_get`/`http_post`, `zevqir doc` dari komentar `///` | 8 | `[Done]` |
+| `v3.0.0` | Fase 11 | Rilis Stabil Runtime v3 | Tutup semua `[Partial]` v2, parity `.zbc` penuh, installer multi-OS & spec v3 | 7 | `[Done]` |
+| `v3.1.0` | Fase 12 | `ZFrame` Core & Backend | Window native ala Java `JFrame`, abstraksi `zgui_backend`, headless + Win32 + GTK3 | 8 | `[Planned]` |
+| `v3.2.0` | Fase 12 | Kontrol Dasar & Event Klik | `ZPanel`, `ZLabel`, `ZButton`, `on_click(fn)`, `set_text`/`set_enabled`/`set_visible` | 7 | `[Planned]` |
+| `v3.3.0` | Fase 12 | Layout Manager | `ZFlowLayout`, `ZBorderLayout`, `ZGridLayout`, `ZBoxLayout`, `padding`/`gap`/resize | 7 | `[Planned]` |
+| `v3.4.0` | Fase 12 | Input Teks & Formulir | `ZTextField`, `ZPasswordField`, `ZTextArea`, `on_change`/`on_submit`, tab order | 7 | `[Planned]` |
+| `v3.5.0` | Fase 12 | Pilihan, Daftar & Nilai | `ZCheckBox`, `ZRadioButton`/`ZButtonGroup`, `ZComboBox`, `ZList`, `ZSlider`, `ZProgressBar` | 8 | `[Planned]` |
+| `v3.6.0` | Fase 13 | Dialog, Menu & Shortcut | `ZOptionPane`, `ZFileChooser`, `ZMenuBar`/`ZMenu`/`ZMenuItem`, `Ctrl+S`, `on_closing` | 9 | `[Planned]` |
+| `v3.7.0` | Fase 13 | `ZTable`, Scroll, Tab & Split | `ZTable` (sortir/seleksi), `ZScrollPane`, `ZTabPane`, `ZSplitPane` | 8 | `[Planned]` |
+| `v3.8.0` | Fase 13 | `ZCanvas` 2D, Timer & Input | `ZGraphics` (shape/teks/gambar), `ZTimer`, event mouse drag/wheel & keyboard | 8 | `[Planned]` |
+| `v3.9.0` | Fase 13 | Theme, DPI & `bank_system_gui` | `ZTheme` Light/Dark, font scaling HiDPI, declarative builder, port ATM GUI `.zvk` | 8 | `[Planned]` |
+| `v4.0.0` | Fase 13 | Rilis Stabil `ZFrame` v4 | Suite UI headless + smoke GUI Win32/WSLg, `docs/ZFRAME_GUIDE.md`, `init --gui` | 7 | `[Planned]` |
+| `v4.1.0` | Fase 14 | DAP Debugger (`zevqir debug`) | Debug Adapter Protocol stdio, breakpoint, step over/into/out, inspect `Env`/stack | 8 | `[Planned]` |
+| `v4.2.0` | Fase 14 | Ekstensi Zed & VS Code v2 | CodeLens Run/Debug per `fn`/`test_*`, Test Explorer UI, inline type hints | 8 | `[Planned]` |
+| `v4.3.0` | Fase 14 | Web Playground & Neovim | Build Emscripten `.wasm` playground, plugin `zevqir.nvim`, paket `.vsix` | 9 | `[Planned]` |
+| `v4.4.0` | Fase 14 | `ZFrame` Desktop Ekstensi | `ZSystemTray`, `ZClipboard`, `ZNotify`, Drag & Drop file, `ZChart` (bar/line) | 8 | `[Planned]` |
+| `v4.5.0` | Fase 14 | Konkurensi Aman & `invoke_later` | `ZThread` worker, `ZChannel` message passing, `ZFrame.invoke_later(fn)` | 9 | `[Planned]` |
+| `v4.6.0` | Fase 15 | WebSocket, TLS/HTTPS & SSE | WS server/client, HTTPS opsional (mbedTLS), SSE streaming, multipart upload | 9 | `[Planned]` |
+| `v4.7.0` | Fase 15 | Native FFI & Plugin `.zvk` | C ABI `zevqir_ext_api.h`, load `.so`/`.dll`, `zevqir ext install/list/remove` | 8 | `[Planned]` |
+| `v4.8.0` | Fase 15 | Standalone App Bundler | `zevqir build --bundle` / `--exe`: satukan `.zbc` + aset + runtime ke 1 binary | 8 | `[Planned]` |
+| `v4.9.0` | Fase 15 | Optimasi VM, Profiler & `fix` | Constant folding, peephole pass, `zevqir profile`, `zevqir fix`, audit keamanan | 8 | `[Planned]` |
+| `v5.0.0` | Fase 15 | Rilis Ekosistem Lengkap v5 | Bahasa inti + `.zbc` + HTTP/WS/TLS + `ZFrame` + FFI + DAP + Bundler + IDE | 8 | `[Planned]` |
+
+---
+
+## Keputusan Arsitektur `ZFrame` & Ekstensi `[Proposed]`
+
+- **Model `ZFrame` (mirip Java Swing / `JFrame`):** seluruh komponen GUI adalah `ZWidget` berbasis handle integer (`widget_id`) yang dikelola oleh `ZGuiContext` di C11, bukan pointer mentah ke VM `.zvk`. Ini mencegah use-after-free dari callback event `.zvk`.
+- **Backend Berlapis (`include/zgui_backend.h`):**
+  1. `src/zgui_headless.c` — backend memori tanpa display untuk `make test`, `make e2e`, ASan, dan Valgrind di CI Linux.
+  2. `src/zgui_win32.c` — Win32 API native (`user32`, `gdi32`, `comctl32`, `comdlg32`), nol dependency eksternal di `zevqir.exe -static`.
+  3. `src/zgui_gtk.c` — backend GTK3 (`pkg-config gtk+-3.0`, opsi build `make gui`) untuk Linux Desktop dan WSLg; build CLI murni (`make`) tetap bisa berjalan tanpa GTK3.
+- **Konvensi Sintaks `ZFrame` di `.zvk`:**
+  ```text
+  let frame = zframe_new("Halo Zevqir", 420, 260);
+  let btn = zbutton_new("Klik");
+  zbutton_on_click(btn, fn() { zframe_alert(frame, "Tombol ditekan!"); });
+  zframe_set_content(frame, btn);
+  zframe_show(frame);
+  ```
+  - `fn` anonymous dan lexical closure (upvalue mutable) disediakan oleh `v2.3.0` sebagai tipe nilai `TYPE_FUNC`, sehingga callback `ZFrame` bisa menangkap variabel lokal secara langsung dan aman.
+  - (Di `v3.9.0`, API fungsi dapat dibungkus helper `struct` / builder deklaratif tanpa mematahkan fungsi `zframe_*` dasar.)
+- **Standar Ekstensi:** dibedakan tegas menjadi 2 kategori:
+  1. **Ekstensi Editor/Tooling** (`extensions/zevqir-zed/`, `extensions/zevqir-vscode/`, `extensions/zevqir-nvim/`, `playground/`).
+  2. **Ekstensi Runtime Native** (`.so`/`.dll` melalui C ABI `include/zevqir_ext_api.h` pada `v4.7.0`).
+
+---
+
+## Fase 10: Penyelesaian Runtime, Stdlib & Diagnostik (`v2.0.1` sampai `v2.5.0`)
+
+### `v2.0.1`: Portabilitas Windows Native, Winsock2, Installer Inno Setup & Release CI
+
+1. **Identitas Versi:** `v2.0.1` | Fase 10 | `[Done]` | Dependensi: `v2.0.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menghadirkan distribusi `zevqir.exe` standalone dan installer GUI Windows ala JDK tanpa memaksa user clone repo atau install WSL.
+   - In Scope: guard `#ifdef _WIN32` di `src/http_server.c` (Winsock2 penuh), `src/eval_fn.c` (`_fullpath` + `\`), `src/lsp.c` (`_O_BINARY`), fix `-Werror=misleading-indentation` di `src/json_parse.c`, target `make windows`, `assets/zevqir-icon.ico`, `installer/zevqir.iss`, `scripts/install.sh`, `.github/workflows/release.yml` + `SHA256SUMS.txt`.
+   - Out of Scope: code signing berbayar, winget/Homebrew/Chocolatey, embedding `.rc` icon di exe.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.0.1` | 8 |
+   | `src/http_server.c` | Ubah | Port Winsock2 penuh, `QueryPerformanceCounter`, macro guard `TokenType` | 375 |
+   | `src/eval_fn.c` | Ubah | `_fullpath`, `_MAX_PATH`, deteksi drive path Windows | 255 |
+   | `src/lsp.c` | Ubah | `_setmode` binary mode untuk `stdin`/`stdout` | 312 |
+   | `src/json_parse.c` | Ubah | Pecah baris `for` literal JSON agar lolos GCC `-Werror` | 253 |
+   | `Makefile` | Ubah | Target `windows` (`x86_64-w64-mingw32-gcc -static -lws2_32 -lm`) | 95 |
+   | `assets/zevqir-icon.ico` | Baru | Ikon multi-ukuran (16-256 px) dari `assets/zevqir-icon.svg` | bin |
+   | `installer/zevqir.iss` | Baru | Wizard Inno Setup, cek duplikat `PATH` (`REG_EXPAND_SZ`), klik kanan `Run with Zevqir` | 150 |
+   | `scripts/install.sh` | Baru | Installer shell Linux ke `/usr/local/bin` atau `~/.local/bin` | 25 |
+   | `.github/workflows/release.yml` | Baru | Build Linux `.tar.gz`, Windows `.exe` installer, dan `SHA256SUMS.txt` | 105 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Guard `TokenType`: `#define TokenType WinTokenType` sebelum `#include <winsock2.h>/<windows.h>` lalu `#undef TokenType`.
+   - Registry `.zvk`: ikon dan menu klik kanan `Run with Zevqir` (`cmd.exe /k ""{app}\zevqir.exe" run "%1""`); asosiasi klik 2x default tidak dicentang.
+   - Edge case wajib: `PATH` mempertahankan tipe `REG_EXPAND_SZ` agar `%SystemRoot%` tidak rusak; uninstall hanya menghapus entri `{app}`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - Seluruh file pada manifest telah ditulis dan terverifikasi.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ .\zevqir.exe --version
+   Zevqir v2.0.1
+   $ .\zevqir.exe test tests\sample_suite.zvk
+   [OK]   test_math_add
+   [OK]   test_switch_branch
+   [OK]   test_json_roundtrip
+   Summary: 3 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [x] `make test` dan `make e2e` (12/12) lolos di Linux.
+   - [x] `zevqir.exe -static` compile 0 warning dan HTTP Winsock2 live (`/health` 200, `POST /health` 405).
+   - [x] Push branch `feat/windows-installer` + tag `v2.0.1` ke GitHub (hijau di Actions, installer terpasang di Windows).
+9. **Handoff Prompt:**
+   > Versi `v2.0.1` sudah selesai di working tree. Jalankan commit/tag `v2.0.1` dan pantau hasil GitHub Actions Release.
+
+---
+
+### `v2.1.0`: Middleware HTTP `.zvk` (`before`/`after`), Header & Cookie API
+
+1. **Identitas Versi:** `v2.1.0` | Fase 10 | `[Planned]` | Dependensi: `v2.0.1`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menutup item `[Partial]` `v1.4.0` dengan menyambungkan hook middleware `.zvk` (`http_use`) ke alur request/response serta menyediakan pembacaan header dan cookie.
+   - In Scope: `http_use(fn_name)`, short-circuit response dari middleware `before`, modifikasi header respons (`headers` map di return value), parsing `req["headers"]` dan `req["cookies"]`, helper `http_cors(origin)`, serta pemecahan `src/http_server.c` agar kembali `<= 300 LOC`.
+   - Out of Scope: WebSocket, TLS/HTTPS, session store database.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.1.0` | 10 |
+   | `include/http.h` | Ubah | Daftar middleware `HttpMiddleware`, field headers di `HttpRequest` | 110 |
+   | `src/http_parse.c` | Ubah | Simpan seluruh header lowercase + parser `Cookie:` | 220 |
+   | `src/http_middleware.c` | Baru | Chain eksekusi `before`/`after`, short-circuit, validasi header CRLF | 210 |
+   | `src/http_server.c` | Ubah | Integrasikan middleware & kembalikan ukuran `<= 280 LOC` | 275 |
+   | `src/builtins_http.c` | Ubah | Tambah `http_use(fn_name)` dan `http_cors(origin)` | 120 |
+   | `tests/test_http_mw.sh` | Baru | Uji middleware auth 401, CORS header, cookie, blok CRLF injection | 90 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Kontrak handler middleware: `fn mw(req, next) -> map` atau `http_use("before", "auth_fn")` / `http_use("after", "log_fn")` (pilih dua fase eksplisit `before`/`after` agar tidak memerlukan closure dinamis di `v2.1.0`).
+   - Jika `before` mengembalikan map berisi `"status"` (mis. `401`), request langsung dibalas tanpa memanggil route handler.
+   - Header injection guard: tolak key/value header respons yang mengandung `\r` atau `\n`.
+   - Kepemilikan memori: header map `req["headers"]` dan `req["cookies"]` dibebaskan bersama `req_map` setelah request selesai.
+   - Edge case wajib: header duplikat digabung atau nilai terakhir konsisten (dokumentasikan); nama header dinormalisasi lowercase; maksimum 64 header per request (lebih dari itu -> `400`).
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/http.h, src/http_parse.c, src/http_middleware.c`.
+   - `Bagian 2/2: src/http_server.c, src/builtins_http.c, tests/test_http_mw.sh, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   fn auth(req) -> map {
+     if (!has(req["headers"], "x-api-key")) {
+       return {"status": 401, "body": {"ok": false, "error": "unauthorized"}};
+     }
+     return {};
+   }
+   http_use("before", "auth");
+   ```
+   ```text
+   $ curl -i -s http://127.0.0.1:18080/secret | head -n 1
+   HTTP/1.1 401 Unauthorized
+   $ curl -i -s -H "X-Api-Key: dev" http://127.0.0.1:18080/secret | head -n 1
+   HTTP/1.1 200 OK
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_http_mw.sh
+   make debug && bash tests/test_http_mw.sh
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Middleware `before` bisa memutus request dengan status `401`/`403`.
+   - [ ] `headers` dan `cookies` terbaca di handler `.zvk`, header respons dengan CRLF ditolak.
+   - [ ] `src/http_server.c` kembali `<= 300 LOC`, Valgrind 0 leak.
+   - Commit: `feat(http): add before/after middleware, headers, cookies, and CRLF guard` | Tag: `v2.1.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.1.0` sesuai manifest file di `ROADMAP.md`. Bagi menjadi 2 batch utuh, jaga `src/http_server.c <= 300 LOC`, tetap kompatibel `#ifdef _WIN32` Winsock2, dan lolos `make test` + `tests/test_http_mw.sh`.
+
+---
+
+### `v2.2.0`: Event Loop Non-Blocking (`epoll` Linux + `WSAPoll` Windows)
+
+1. **Identitas Versi:** `v2.2.0` | Fase 10 | `[Planned]` | Dependensi: `v2.1.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menutup item `[Partial]` `v1.8.0` dengan mengganti blocking `accept()` menjadi I/O multiplexing non-blocking lintas OS (`epoll` di Linux, `WSAPoll` di Windows) dengan idle timeout dan batas koneksi.
+   - In Scope: `include/http_loop.h`, `src/http_loop_linux.c`, `src/http_loop_win.c`, state machine baca/tulis per koneksi, idle timeout 5 detik, batas default 256 koneksi (opsi `--max-conns`).
+   - Out of Scope: thread pool worker (baru masuk di `v4.5.0`), HTTP/2, TLS.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.2.0` | 10 |
+   | `include/http_loop.h` | Baru | Struct `ConnState`, `LoopConfig`, API `http_loop_run()` | 70 |
+   | `src/http_loop_linux.c` | Baru | Backend `epoll_create1`/`epoll_wait` + `O_NONBLOCK` + timeout sweep | 260 |
+   | `src/http_loop_win.c` | Baru | Backend `WSAPoll` + `FIONBIO` + timeout sweep | 250 |
+   | `src/http_server.c` | Ubah | Pindahkan dispatch request ke callback `http_handle_connection()` | 240 |
+   | `Makefile` | Ubah | Link `http_loop_linux.c` di Linux dan `http_loop_win.c` di `windows` | 100 |
+   | `tests/test_http_concurrent.sh` | Baru | 1 koneksi lambat + 20 request paralel + cek timeout idle | 90 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - State koneksi: `CONN_READING -> CONN_DISPATCH -> CONN_WRITING -> CONN_CLOSE`.
+   - Batas koneksi: jika aktif `>= max_conns`, terima lalu segera kirim `503 Service Unavailable` dan tutup socket.
+   - Kepemilikan memori: seluruh `ConnState` aktif disimpan di array `EventLoop` dan dibebaskan bersih saat `g_stop == 1` sebelum `epoll_fd`/listener ditutup.
+   - Edge case wajib: `EAGAIN`/`WSAEWOULDBLOCK` bukan error fatal; partial write pada response besar dilanjutkan pada event writable berikutnya; koneksi idle > `idle_timeout_ms` ditutup otomatis.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/http_loop.h, src/http_loop_linux.c, src/http_loop_win.c`.
+   - `Bagian 2/2: src/http_server.c, Makefile, tests/test_http_concurrent.sh`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ bash tests/test_http_concurrent.sh
+   [OK] 20/20 concurrent requests succeeded with slow client open
+   [OK] idle client disconnected after 5s timeout
+   [OK] clean shutdown with 0 active fds
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_http_concurrent.sh
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Klien lambat tidak memblokir 20 klien paralel di Linux.
+   - [ ] Target `make windows` (backend `WSAPoll`) compile 0 warning.
+   - [ ] Valgrind 0 leak dan 0 open fd saat shutdown.
+   - Commit: `perf(http): add non-blocking epoll and WSAPoll event loop` | Tag: `v2.2.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.2.0` sesuai manifest file di `ROADMAP.md`. Gunakan `epoll` di Linux dan `WSAPoll` di Windows tanpa dependency eksternal. Kirim 2 batch utuh.
+
+---
+
+### `v2.3.0`: Bytecode VM Penuh, Closure (`OP_CLOSURE`) & Format Disk `.zbc`
+
+1. **Identitas Versi:** `v2.3.0` | Fase 10 | `[Planned]` | Dependensi: `v2.2.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menutup item `[Partial]` `v1.9.0` dengan memperluas compiler & VM bytecode agar mencakup seluruh bahasa inti (`let`/`const`, `if`/`else`, `switch`, loop, fungsi, rekursi, array, map, `try`/`catch`), **anonymous `fn` + lexical closure (upvalue)** sebagai fondasi callback `ZFrame`, tabel nomor baris RLE `.zbc` (fondasi stack trace `v2.5.0` & DAP `v4.1.0`), serta serialisasi file `.zbc`.
+   - In Scope: `include/bytecode.h`, `src/bc_compiler.c`, `src/bc_compiler_stmt.c`, `src/bc_serial.c`, `src/closure.c`, `src/vm.c`, dukungan `TYPE_FUNC` closure di tree-walk evaluator & VM, subcommand `zevqir compile <file.zvk> -o <out.zbc>`, eksekusi `zevqir run <file.zbc>`, suite parity tree-walk vs VM.
+   - Out of Scope: optimasi peephole/constant folding (`v4.9.0`), JIT, AOT C transpiler.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.3.0` | 10 |
+   | `include/bytecode.h` | Baru | Enum `OpCode` (`OP_CLOSURE`, `OP_GET_UPVAL`, `OP_SET_UPVAL`), `BcChunk` + `BcLineRun`, header `"ZVBC"` | 130 |
+   | `src/closure.c` | Baru | Manajemen `ZClosure` & `ZUpvalue` (open list + close-on-pop untuk variabel lokal mutable) | 180 |
+   | `src/bc_compiler.c` | Baru | Lowering AST ekspresi, `fn_expr` closure, upvalue resolve, jump patch, record `lines[]` RLE | 290 |
+   | `src/bc_compiler_stmt.c` | Baru | Lowering `fn`, `switch`, `try`/`catch`/`finally`, `struct`, `import` | 260 |
+   | `src/bc_serial.c` | Baru | Writer/reader biner `.zbc` little-endian (konstanta, bytecode, file table, RLE `lines[]`) | 250 |
+   | `src/vm.c` | Ubah | Call frame stack, closure upvalues, exception table, `bc_line_for_ip()` | 295 |
+   | `src/cli.c` | Ubah | Tambah `zevqir compile` dan deteksi `.zbc` di `zevqir run` | 180 |
+   | `tests/test_vm_parity.sh` | Baru | Bandingkan stdout dan exit code 18 program tree-walk vs `.zbc` (termasuk mutable closure) | 120 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - EBNF tambahan: `fn_expr = "fn" "(" [ param_list ] ")" [ "->" type_name ] block ;` (menghasilkan nilai `TYPE_FUNC` / `ZClosure`).
+   - Upvalue semantics: variabel lokal yang ditangkap closure dipindah dari stack slot ke heap (`close_upvalues`) saat frame keluar sehingga `let n = 0; let inc = fn() { n = n + 1; return n; };` tetap valid di tree-walk maupun `.zbc`.
+   - Format header `.zbc` (24 byte): magic `"ZVBC"` (4B), `uint16_t format_ver = 1`, `uint16_t flags`, `uint32_t const_count`, `uint32_t code_len`, `uint32_t file_count`, `uint32_t line_run_count`, diikuti CRC32 sederhana.
+   - Tabel baris RLE (`BcLineRun { uint32_t ip_end; uint16_t line; uint16_t file_idx; }`) disimpan langsung di `.zbc` sejak `v2.3.0` agar `v2.5.0` (stack trace) dan `v4.1.0` (DAP `dap_on_line`) tidak memicu perubahan breaking format `.zbc`.
+   - Keamanan deserialisasi: tolak file jika magic/versi salah, `code_len > 32 MiB`, `file_idx >= file_count`, atau ada jump target `>= code_len` / index konstanta out-of-bounds.
+   - Edge case wajib: stack overflow (> 1024 frame) dan stack underflow mengembalikan `DIAG_RUNTIME` tanpa crash; `try`/`finally` tetap berjalan saat terjadi `return` atau `throw` di dalam blok `try`; closure yang menangkap variabel dalam loop per-iterasi tidak saling menimpa setelah frame ditutup.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/3: include/version.h, include/bytecode.h, src/closure.c, src/bc_serial.c`.
+   - `Bagian 2/3: src/bc_compiler.c, src/bc_compiler_stmt.c`.
+   - `Bagian 3/3: src/vm.c, src/cli.c, tests/test_vm_parity.sh, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir compile examples/calculator_cli.zvk -o build/calc.zbc
+   [OK] Compiled build/calc.zbc (1284 bytes, line map enabled)
+   $ bash tests/test_vm_parity.sh
+   [OK] parity: 18/18 programs matched (tree-walk == bytecode .zbc, incl. closures)
+   ```
+   - Kasus error (file `.zbc` rusak):
+   ```text
+   $ ./build/zevqir run build/corrupt.zbc
+   [ERR] build/corrupt.zbc: [IO] invalid .zbc magic header
+   (exit code: 3)
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_vm_parity.sh
+   make debug && valgrind --leak-check=full --error-exitcode=1 ./build/zevqir run build/calc.zbc
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua 18 skenario parity (termasuk mutable closure, rekursi, `switch`, `try/finally`, array/map) menghasilkan output identik.
+   - [ ] `bc_line_for_ip()` mengembalikan `file:line` akurat untuk bytecode `.zbc`.
+   - [ ] `.zbc` korup/truncated ditolak rapi tanpa crash di bawah ASan.
+   - [ ] Semua file sumber `<= 300 LOC`.
+   - Commit: `feat(vm): complete bytecode VM, lexical closures, RLE line table, and .zbc format` | Tag: `v2.3.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.3.0` sesuai manifest file di `ROADMAP.md`. Bagi menjadi 3 batch utuh, sertakan upvalue closure (`src/closure.c`) dan RLE `lines[]` sejak awal di `.zbc`, tetap `-std=c11 -pedantic`, dan pastikan `tests/test_vm_parity.sh` lolos 18/18.
+
+---
+
+### `v2.4.0`: Stdlib Produktivitas (`datetime`, `path_*`, `fs_*`, `glob`/`regex`, `os_*`)
+
+1. **Identitas Versi:** `v2.4.0` | Fase 10 | `[Planned]` | Dependensi: `v2.3.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: melengkapi built-in standar agar Zevqir nyaman dipakai untuk skrip otomasi CLI lintas Linux dan Windows tanpa harus shell-out.
+   - In Scope: `time_now_ms()`, `date_format(ts, fmt)`, `path_join`, `path_dir`, `path_base`, `path_ext`, `fs_list(dir)`, `fs_mkdir(dir)`, `fs_remove(path)`, `str_match(text, pattern)` (glob + regex subset deterministik), `os_args()`, `os_platform()`.
+   - Out of Scope: PCRE penuh dengan backtracking eksponensial (rawan ReDoS), subprocess arbitrary `os_exec` sebelum kebijakan keamanan.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.4.0` | 10 |
+   | `src/builtins_time.c` | Baru | `time_now_ms`, `time_sleep_ms`, `date_format`, `date_parse_iso` | 160 |
+   | `src/builtins_path.c` | Baru | `path_join`, `path_dir`, `path_base`, `path_ext`, `os_platform`, `os_args` | 190 |
+   | `src/builtins_fs.c` | Ubah | Tambah `fs_list`, `fs_mkdir`, `fs_remove` (guard `_WIN32` / POSIX) | 260 |
+   | `src/builtins_match.c` | Baru | Glob `*`/`?` dan regex subset linear-time (anti-ReDoS) | 220 |
+   | `src/builtins_std.c` | Ubah | Daftarkan dispatcher ke modul baru | 170 |
+   | `tests/test_stdlib_v24.zvk` | Baru | Uji seluruh API stdlib baru lintas OS | 90 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Regex subset mendukung `^`, `$`, `.`, `*`, `+`, `?`, `[a-z]`, `\d`, `\w`, tanpa backreference agar waktu eksekusi selalu terprediksi.
+   - `fs_list` mengembalikan `array<string>` nama entri terurut alfabetis tanpa `.` dan `..` (pakai `FindFirstFileA` di Windows, `opendir`/`readdir` di POSIX).
+   - Edge case wajib: `fs_remove` gagal bersih jika path tidak ada (`DIAG_IO`); `path_join` menangani separator ganda tanpa `//` berlebih; `date_format` menolak format string kosong.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, src/builtins_time.c, src/builtins_path.c, src/builtins_match.c`.
+   - `Bagian 2/2: src/builtins_fs.c, src/builtins_std.c, tests/test_stdlib_v24.zvk, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   println(os_platform(), path_join("a", "b.zvk"), str_match("app.zvk", "*.zvk"));
+   ```
+   ```text
+   $ ./build/zevqir test tests/test_stdlib_v24.zvk
+   [OK]   test_path_helpers
+   [OK]   test_time_and_date
+   [OK]   test_fs_dir_cycle
+   [OK]   test_match_patterns
+   Summary: 4 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   ./build/zevqir test tests/test_stdlib_v24.zvk
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua fungsi stdlib berjalan identik di Linux dan `make windows`.
+   - [ ] `str_match` teruji tidak hang pada input patologis `aaaa...b`.
+   - [ ] Valgrind 0 leak.
+   - Commit: `feat(stdlib): add datetime, path, dir ops, os helpers, and linear matcher` | Tag: `v2.4.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.4.0` sesuai manifest file di `ROADMAP.md`. Pastikan `fs_list`/`fs_mkdir`/`fs_remove` memiliki guard `#ifdef _WIN32` dan `str_match` bebas ReDoS.
+
+---
+
+### `v2.5.0`: Diagnostik Lanjutan, Lint Statis & Output `--json`
+
+1. **Identitas Versi:** `v2.5.0` | Fase 10 | `[Planned]` | Dependensi: `v2.4.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: meningkatkan kualitas pengalaman debugging dan integrasi editor/CI dengan stack trace lengkap, pemeriksaan lint statis di `zevqir check`, dan mode output `--json`.
+   - In Scope: stack trace `file:line:col` di setiap frame, lint warnings (`unused_var`, `unused_fn`, `unreachable_code`, `shadow_param`), flag `--json` untuk `check`/`test`, flag `--deny-warnings` untuk CI.
+   - Out of Scope: autofix otomatis (`v4.9.0`), LSP v2 (`v2.8.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.5.0` | 10 |
+   | `include/lint.h` | Baru | Struct `LintList`, kode aturan `LINT_*`, API `lint_program()` | 60 |
+   | `src/lint.c` | Baru | Pass analisis AST (unused, unreachable setelah `return`/`break`, shadow) | 270 |
+   | `src/diag.c` | Ubah | Formatter `diag_print_json()` + cetak stack trace multi-frame | 230 |
+   | `src/cli.c` | Ubah | Tambah `--json` dan `--deny-warnings` | 195 |
+   | `tests/test_lint.sh` | Baru | Uji kode lint, JSON valid, dan exit code `--deny-warnings` | 85 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Skema JSON diagnostic: `{"severity":"error|warning","code":"LINT_UNUSED_VAR","file":"...","line":3,"col":5,"message":"..."}`.
+   - Stack trace VM membaca `bc_line_for_ip()` dari tabel RLE `lines[]` yang sudah disediakan `.zbc` sejak `v2.3.0`.
+   - Konvensi suppress: nama variabel diawali `_` (mis. `_unused`) tidak memicu `LINT_UNUSED_VAR`.
+   - Edge case wajib: `zevqir check --json` tetap menghasilkan JSON valid bahkan pada syntax error pertama; string pesan/path di-escape lewat `json_escape_str`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/lint.h, src/lint.c`.
+   - `Bagian 2/2: src/diag.c, src/cli.c, tests/test_lint.sh, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir check --json examples/unused_sample.zvk
+   [{"severity":"warning","code":"LINT_UNUSED_VAR","file":"examples/unused_sample.zvk","line":2,"col":5,"message":"unused variable 'tmp'"}]
+   (exit code: 0)
+   $ ./build/zevqir check --deny-warnings examples/unused_sample.zvk
+   [WARN] examples/unused_sample.zvk:2:5: [LINT_UNUSED_VAR] unused variable 'tmp'
+   (exit code: 1)
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_lint.sh
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua 4 aturan lint akurat dan menghormati prefix `_`.
+   - [ ] Output `--json` valid untuk parser JSON standar (`python3 -m json.tool`).
+   - [ ] `--deny-warnings` mengembalikan exit code `1` bila ada peringatan.
+   - Commit: `feat(diag): add static linter, full stack traces, and --json output` | Tag: `v2.5.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.5.0` sesuai manifest file di `ROADMAP.md`. Gunakan `json_escape_str` yang sudah ada dan jaga seluruh file `<= 300 LOC`.
+
+---
+
+## Fase 11: Package Manager, Ekstensi IDE, SQLite & Rilis `v3.0.0` (`v2.6.0` sampai `v3.0.0`)
+
+### `v2.6.0`: Package Manager Lokal (`zevqir.toml`, `zevqir.lock`, `zevqir add`)
+
+1. **Identitas Versi:** `v2.6.0` | Fase 11 | `[Planned]` | Dependensi: `v2.5.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: memungkinkan proyek `.zvk` multi-file mengelola dependensi secara deterministik melalui manifest `zevqir.toml` dan lockfile `zevqir.lock`.
+   - In Scope: parser TOML subset untuk `zevqir.toml`, subcommand `zevqir init`, `zevqir add <name> --path <dir> | --git <url>@<rev>`, `zevqir install`, `zevqir list`, resolusi `import "pkg:<name>"` di `eval_import`, cache lokal `~/.zevqir/pkg`.
+   - Out of Scope: registry server terpusat, upload/publish paket publik.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.6.0` | 10 |
+   | `include/pkg.h` | Baru | Struct `PkgManifest`, `PkgDep`, API `pkg_*` | 65 |
+   | `src/pkg_toml.c` | Baru | Parser/writer TOML subset (`[package]`, `[dependencies]`) | 220 |
+   | `src/pkg_cmd.c` | Baru | Implementasi `init`, `add`, `install`, `list`, tulis `zevqir.lock` | 260 |
+   | `src/eval_fn.c` | Ubah | Resolusi prefix `import "pkg:<name>"` lewat `zevqir.lock` | 280 |
+   | `src/cli.c` | Ubah | Parser flag inti saja; delegasikan subcommand ke `cli_dispatch.c` | 160 |
+   | `src/cli_dispatch.c` | Baru | Router subcommand (`init`, `add`, `install`, `pkg`, dan ekstensi `v2.9`+) agar `cli.c` tidak jebol 300 LOC | 170 |
+   | `tests/test_pkg.sh` | Baru | Uji `init`, `add --path`, `import "pkg:..."`, deteksi konflik versi | 95 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Format `zevqir.toml`: `[package]` (`name`, `version`, `entry`) dan `[dependencies]` (`foo = { path = "../foo" }`).
+   - Keamanan: nama paket wajib `[a-z0-9_-]+` (tolak `..` / `/` agar tidak terjadi path traversal di cache `~/.zevqir/pkg`).
+   - Edge case wajib: dependensi circular antar paket ditolak dengan pesan jelas; `zevqir install` gagal rapi bila commit `--git` tidak cocok dengan `zevqir.lock`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/pkg.h, src/pkg_toml.c, src/pkg_cmd.c`.
+   - `Bagian 2/2: src/eval_fn.c, src/cli.c, src/cli_dispatch.c, tests/test_pkg.sh, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir init demo_app
+   [OK] Created demo_app/zevqir.toml and demo_app/src/main.zvk
+   $ ./build/zevqir add mathx --path ../mathx
+   [OK] Added dependency 'mathx' -> zevqir.lock updated
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_pkg.sh
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] `import "pkg:mathx"` berjalan pada evaluator tree-walk dan compiler `.zbc`.
+   - [ ] Nama paket berbahaya (`../evil`) ditolak.
+   - [ ] `tests/test_pkg.sh` lolos tanpa leak.
+   - Commit: `feat(pkg): add local package manager with zevqir.toml and lockfile` | Tag: `v2.6.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.6.0` sesuai manifest file di `ROADMAP.md`. Tolak path traversal pada nama paket dan jaga `src/pkg_*.c <= 300 LOC`.
+
+---
+
+### `v2.7.0`: Ekstensi Zed & VS Code v1.5 (WASM LSP Adapter & `redactions.scm`)
+
+1. **Identitas Versi:** `v2.7.0` | Fase 11 | `[Planned]` | Dependensi: `v2.6.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: mengeksekusi item tertunda di `docs/EXTENSION_NEXT_PLAN.md` sehingga ekstensi Zed otomatis menyalakan `zevqir lsp` dan menyamarkan literal sensitif saat kolaborasi, sekaligus menyelaraskan ekstensi VS Code dengan keyword `v2.x`.
+   - In Scope: crate Rust `extensions/zevqir-zed/Cargo.toml` + `src/lib.rs` (`zed_extension_api` `wasm32-wasip1`), `extension.toml` `[language_servers.zevqir]`, `redactions.scm`, update `syntaxes/zevqir.tmLanguage.json` & `snippets/zevqir.json` untuk stdlib `v2.4.0`.
+   - Out of Scope: publish ke registry publik Zed/VS Code Marketplace (`v4.3.0`), DAP debugger (`v4.1.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.7.0` | 10 |
+   | `extensions/zevqir-zed/Cargo.toml` | Baru | Konfigurasi `cdylib` + `zed_extension_api` | 20 |
+   | `extensions/zevqir-zed/src/lib.rs` | Baru | `language_server_command` untuk mencari `zevqir` di `PATH` dan jalankan `lsp` | 85 |
+   | `extensions/zevqir-zed/extension.toml` | Ubah | Daftarkan `[language_servers.zevqir]` | 35 |
+   | `extensions/zevqir-zed/languages/zevqir/redactions.scm` | Baru | Masking argumen literal sensitif (`env_get`, password/token) | 30 |
+   | `extensions/zevqir-vscode/syntaxes/zevqir.tmLanguage.json` | Ubah | Tambah built-in `v2.1`-`v2.6` dan `///` doc comments | 140 |
+   | `extensions/zevqir-vscode/snippets/zevqir.json` | Ubah | Sinkronisasi snippet dari `zevqir-zed` | 200 |
+   | `extensions/zevqir-vscode/package.json` | Ubah | Bump versi ekstensi & skema `zevqir.toml` file association | 65 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `language_server_command`: gunakan `worktree.which("zevqir")` (fallback `"zevqir.exe"` di Windows), kembalikan error jelas bila binary belum terpasang di `PATH`.
+   - `redactions.scm`: menandai string literal di `var_decl` bernama `*secret*`/`*token*`/`*password*`/`*key*` dan argumen kedua `env_get`.
+   - Edge case wajib: validasi semua JSON/TOML dengan parser ketat; build WASM harus menggunakan `--target wasm32-wasip1`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - Seluruh 8 file manifest lengkap dan sinkron antar Zed & VS Code.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ cargo build --release --target wasm32-wasip1 --manifest-path extensions/zevqir-zed/Cargo.toml
+   Finished `release` profile [optimized] target(s)
+   $ python3 -m json.tool extensions/zevqir-vscode/package.json > /dev/null && echo "[OK] valid json"
+   [OK] valid json
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cargo build --release --target wasm32-wasip1 --manifest-path extensions/zevqir-zed/Cargo.toml
+   python3 -m json.tool extensions/zevqir-vscode/syntaxes/zevqir.tmLanguage.json > /dev/null
+   python3 -m json.tool extensions/zevqir-vscode/snippets/zevqir.json > /dev/null
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Ekstensi Zed berhasil di-compile ke WASM dan menyalakan `zevqir lsp` otomatis.
+   - [ ] `redactions.scm` lolos validasi query Tree-sitter tanpa invalid node type.
+   - [ ] JSON VS Code valid 100%.
+   - Commit: `feat(ext): add Zed WASM LSP adapter, redactions.scm, and sync VS Code grammar` | Tag: `v2.7.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.7.0` sesuai manifest file di `ROADMAP.md`. Pastikan `Cargo.toml` menggunakan `crate-type = ["cdylib"]` dan target `wasm32-wasip1`.
+
+---
+
+### `v2.8.0`: LSP v2 (`zevqir lsp`): Semantic Tokens, Signature Help, Rename & Workspace Diagnostics
+
+1. **Identitas Versi:** `v2.8.0` | Fase 11 | `[Planned]` | Dependensi: `v2.7.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menaikkan `zevqir lsp` dari proto minimal menjadi language server harian yang mendukung refactor, format otomatis, dan navigasi lintas file `import`.
+   - In Scope: multi-dokumen cache, `textDocument/formatting`, `textDocument/signatureHelp`, `textDocument/rename`, `textDocument/documentSymbol`, `textDocument/semanticTokens/full`, diagnostik lintas `import`, lint warning dari `src/lint.c`.
+   - Out of Scope: DAP debugger (`v4.1.0`), call hierarchy graf besar.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.8.0` | 10 |
+   | `include/lsp.h` | Ubah | Deklarasi multi-doc store dan modul LSP fitur | 45 |
+   | `src/lsp_index.c` | Baru | Indeks simbol fungsi/struct/variabel + resolusi `import` | 260 |
+   | `src/lsp_features.c` | Baru | Formatting, signature help, rename, documentSymbol, semanticTokens | 280 |
+   | `src/lsp.c` | Ubah | Router JSON-RPC & multi-doc lifecycle (`<= 280 LOC`) | 270 |
+   | `tests/test_lsp.py` | Ubah | Tambah uji multi-doc, formatting, rename, signatureHelp, lint warning | 180 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `documentSymbol`: menampilkan `fn`, `struct`, `const`, `let` top-level dengan range `line:col`.
+   - `rename`: validasi identifier baru (`[A-Za-z_][A-Za-z0-9_]*`, bukan keyword) sebelum mengembalikan `WorkspaceEdit`.
+   - Kepemilikan memori: batas maksimum 64 dokumen terbuka simultan (evict LRU saat penuh); bebas leak saat `shutdown`/`exit`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/lsp.h, src/lsp_index.c`.
+   - `Bagian 2/2: src/lsp_features.c, src/lsp.c, tests/test_lsp.py, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ python3 tests/test_lsp.py
+   [OK] initialize / didOpen / diagnostics (with lint warnings)
+   [OK] formatting / signatureHelp / documentSymbol / rename / semanticTokens
+   [OK] shutdown / exit (exit code 0)
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   python3 tests/test_lsp.py
+   make debug && valgrind --leak-check=full --error-exitcode=1 ./build/zevqir lsp < tests/lsp_sample.in
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua 5 fitur LSP baru lolos `tests/test_lsp.py`.
+   - [ ] `src/lsp.c`, `src/lsp_index.c`, dan `src/lsp_features.c` masing-masing `<= 300 LOC`.
+   - [ ] Valgrind 0 leak dan tetap lolos `_O_BINARY` di Windows.
+   - Commit: `feat(lsp): add multi-doc index, formatting, rename, signature help, and semantic tokens` | Tag: `v2.8.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.8.0` sesuai manifest file di `ROADMAP.md`. Bagi menjadi 2 batch utuh dan pertahankan kompatibilitas stdio binary Windows.
+
+---
+
+### `v2.9.0`: HTTP Client, Adapter SQLite Opsional & Generator Dokumentasi (`zevqir doc`)
+
+1. **Identitas Versi:** `v2.9.0` | Fase 11 | `[Planned]` | Dependensi: `v2.8.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: melengkapi kebutuhan aplikasi backend penuh dengan HTTP client keluar, penyimpanan SQLite (parameterized query anti-SQLi), dan dokumentasi otomatis dari komentar `///`.
+   - In Scope: `http_get(url, headers)` / `http_post(url, body, headers)` (HTTP/1.1 plaintext lintas POSIX/Winsock2), `db_open`/`db_exec`/`db_query`/`db_close` (build flag opsional `WITH_SQLITE=1` agar build core tetap zero-dep), `zevqir doc <path> -o <out.md>`.
+   - Out of Scope: HTTPS client (`v4.6.0`), ORM/migration engine.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `2.9.0` | 10 |
+   | `src/http_client.c` | Baru | TCP HTTP/1.1 GET/POST dengan timeout, batas response 4 MiB | 270 |
+   | `src/builtins_db.c` | Baru | Wrapper `sqlite3` parameterized (`#ifdef ZEVQIR_WITH_SQLITE`) + error jelas bila nonaktif | 220 |
+   | `src/docgen.c` | Baru | Ekstrak komentar `///` di atas `fn`/`struct` ke Markdown | 210 |
+   | `src/builtins_std.c` | Ubah | Daftarkan `http_get`/`http_post` dan `db_*` | 200 |
+   | `src/cli_dispatch.c` | Ubah | Tambah subcommand `zevqir doc` | 190 |
+   | `Makefile` | Ubah | Opsi `WITH_SQLITE=1` (`-DZEVQIR_WITH_SQLITE -lsqlite3`) | 110 |
+   | `tests/test_v29.sh` | Baru | Uji HTTP client ke server lokal, `docgen`, dan SQLite (bila terpasang) | 100 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `db_query(conn, sql, params_array)`: **wajib** memakai `sqlite3_prepare_v2` + `sqlite3_bind_*` (tidak boleh interpolasi string SQL).
+   - `http_get`/`http_post`: hanya menerima skema `http://` di `v2.9.0` (skema `https://` ditolak eksplisit dengan saran upgrade `v4.6.0`, bukan fallback diam-diam).
+   - Edge case wajib: redirect loop dibatasi; DNS error dan timeout 10s mengembalikan `DIAG_IO`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, src/http_client.c, src/builtins_db.c`.
+   - `Bagian 2/2: src/docgen.c, src/builtins_std.c, src/cli.c, Makefile, tests/test_v29.sh`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir doc examples/api.zvk -o docs/API_EXAMPLE.md
+   [OK] Generated docs/API_EXAMPLE.md (3 functions)
+   $ bash tests/test_v29.sh
+   [OK] http_get/http_post roundtrip passed
+   [OK] docgen output verified
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_v29.sh
+   make clean && make WITH_SQLITE=1
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Build default tetap nol dependency eksternal (`WITH_SQLITE=0`).
+   - [ ] `http_get`/`http_post` berfungsi di Linux & `make windows`.
+   - [ ] `db_*` menolak interpolasi non-parameterized dan aman pada `WITH_SQLITE=1`.
+   - Commit: `feat(net,db,doc): add HTTP client, optional SQLite wrapper, and doc generator` | Tag: `v2.9.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v2.9.0` sesuai manifest file di `ROADMAP.md`. Gunakan `sqlite3_prepare_v2` + bind parameter dan jaga default build tetap tanpa `-lsqlite3`.
+
+---
+
+### `v3.0.0`: Rilis Stabil Runtime v3 (Semua `[Partial]` Tertutup, `.zbc` + LSP v2 + Pkg)
+
+1. **Identitas Versi:** `v3.0.0` | Fase 11 | `[Planned]` | Dependensi: `v2.9.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: mengunci stabilitas runtime CLI/Backend v3 dengan semua `[Partial]` dari `v2.0.0` sudah tertutup penuh (`middleware`, `epoll`/`WSAPoll`, `.zbc` parity 100%, LSP v2, package manager, stdlib lengkap).
+   - In Scope: update `docs/LANGUAGE_SPEC.md` (v3), `README.md`, `CHANGELOG.md`, `docs/SECURITY.md`, audit sanitizer penuh (`ASan`/`UBSan`/Valgrind), soak test `v3`, dan paket rilis CI Windows + Linux (plus macOS CLI optional job).
+   - Out of Scope: API GUI `ZFrame` (mulai di `v3.1.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.0.0` | 10 |
+   | `docs/LANGUAGE_SPEC.md` | Ubah | Spesifikasi penuh `v3.0.0` (`.zbc`, `zevqir.toml`, stdlib, middleware) | 290 |
+   | `docs/SECURITY.md` | Ubah | Batas baru (header count, `max_conns`, `.zbc` checksum, SQLite bind) | 160 |
+   | `README.md` | Ubah | Panduan instalasi Windows installer + Linux tarball + fitur v3 | 150 |
+   | `CHANGELOG.md` | Ubah | Rekap rilis `v2.1.0` sampai `v3.0.0` | 100 |
+   | `tests/test_soak_v3.sh` | Baru | 1000 request paralel `epoll` + parity `.zbc` + `lsp` + `pkg` | 120 |
+   | `.github/workflows/release.yml` | Ubah | Tambah smoke test `.zbc` & `tests/test_lsp.py` sebelum rilis | 125 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Kriteria rilis: nol `[Partial]` tersisa pada baris `v0.1.0` sampai `v3.0.0`.
+   - Seluruh angka performa/memori di dokumen wajib berasal dari eksekusi nyata.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - Seluruh 7 file manifest utuh; tidak ada perubahan semantik bahasa baru di tag `v3.0.0`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir --version
+   Zevqir v3.0.0
+   $ bash tests/test_soak_v3.sh
+   [OK] soak v3: 1000/1000 concurrent requests, 0 leaks, 0 crashes
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_vm_parity.sh && bash tests/test_soak_v3.sh
+   make debug && bash tests/test_e2e.sh
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua suite unit, E2E, parity `.zbc`, LSP, lint, pkg, HTTP concurrent, dan soak v3 lolos.
+   - [ ] Valgrind 0 leak, ASan/UBSan 0 error.
+   - [ ] GitHub Actions `v3.0.0` mengunggah installer Windows, tarball Linux, dan `SHA256SUMS.txt`.
+   - Commit: `release: Zevqir v3.0.0 full runtime, .zbc VM, LSP v2, and pkg manager` | Tag: `v3.0.0`.
+9. **Handoff Prompt:**
+   > Finalisasi Zevqir `v3.0.0` sesuai manifest file di `ROADMAP.md`. Sinkronkan seluruh dokumentasi dan jalankan soak test v3 sebelum tagging.
+
+---
+
+## Fase 12: `ZFrame` Core — Window Native, Kontrol Dasar & Layout (`v3.1.0` sampai `v3.5.0`)
+
+### `v3.1.0`: Fondasi `ZFrame` & Event Loop Window (Ala Java `JFrame`)
+
+1. **Identitas Versi:** `v3.1.0` | Fase 12 | `[Planned]` | Dependensi: `v3.0.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: membangun fondasi window desktop native **`ZFrame`** di Zevqir dengan abstraksi backend bersih agar kode `.zvk` bisa membuka jendela aplikasi di Windows (Win32 API) dan Linux/WSLg (GTK3) serta tetap dapat diuji di CI headless.
+   - In Scope: `include/zgui.h`, `include/zgui_backend.h`, `src/zgui_core.c`, `src/zgui_headless.c`, `src/zgui_win32.c`, `src/zgui_gtk.c`, API `zframe_new(title, w, h)`, `zframe_set_title`, `zframe_set_size`, `zframe_set_resizable`, `zframe_set_icon`, `zframe_show`, `zframe_close`, `zframe_on_close(fn)`, target `make gui`.
+   - Out of Scope: tombol/label/layout (`v3.2.0`-`v3.3.0`), canvas 2D (`v3.8.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.1.0` | 10 |
+   | `include/zgui.h` | Baru | Handle `ZWidgetId`, `ZGuiContext`, API publik untuk built-in `.zvk` | 85 |
+   | `include/zgui_backend.h` | Baru | Vtable `ZGuiBackend` (`init`, `create_window`, `show`, `run_loop`, `destroy`) | 75 |
+   | `src/zgui_core.c` | Baru | Registry widget handle (`MAX_WIDGETS = 4096`), callback dispatcher aman | 240 |
+   | `src/zgui_headless.c` | Baru | Backend memori untuk CI/test tanpa display (`ZEVQIR_GUI=headless`) | 190 |
+   | `src/zgui_win32.c` | Baru | Backend Win32 API native (`RegisterClassExW`, `CreateWindowExW`, `GetMessageW`) | 260 |
+   | `src/zgui_gtk.c` | Baru | Backend GTK3 (`#ifdef ZEVQIR_GUI_GTK`, `gtk_window_new`, `gtk_main`) | 220 |
+   | `src/builtins_gui.c` | Baru | Binding built-in `zframe_*` ke runtime `.zvk` | 150 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Identitas widget memakai handle integer ber-generation (`uint32_t id = (gen << 16) | slot`) untuk menangkap *stale handle* tanpa use-after-free.
+   - `make` default tetap memakai backend headless (0 dep eksternal di server Linux); `make gui` mengaktifkan GTK3 di Linux/WSLg; `make windows` selalu mengaktifkan Win32 (`-lgdi32 -luser32 -lcomctl32 -lcomdlg32`).
+   - Kepemilikan memori: `ZGuiContext` membebaskan seluruh callback dan widget saat `zgui_shutdown()` setelah event loop selesai.
+   - Edge case wajib: ukuran jendela `<= 0` ditolak (`DIAG_TYPE`); memanggil `zframe_show` dua kali tidak membuat window duplikat; error runtime di dalam callback `on_close` dicetak rapi via `diag_print` tanpa memicu crash native.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/3: include/version.h, include/zgui.h, include/zgui_backend.h, src/zgui_core.c`.
+   - `Bagian 2/3: src/zgui_headless.c, src/zgui_win32.c`.
+   - `Bagian 3/3: src/zgui_gtk.c, src/builtins_gui.c, Makefile, tests/test_zframe_core.zvk`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   let win = zframe_new("Zevqir App", 480, 320);
+   zframe_set_resizable(win, true);
+   zframe_on_close(win, fn() { println("window closed"); });
+   zframe_show(win);
+   ```
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir run examples/gui_hello.zvk
+   [OK] ZFrame headless: created 'Zevqir App' (480x320), closed cleanly
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir run examples/gui_hello.zvk
+   make gui && make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Backend headless, Win32, dan GTK3 semua compile 0 warning.
+   - [ ] Stale handle ditolak rapi (`DIAG_RUNTIME`), Valgrind 0 leak pada mode headless.
+   - [ ] `src/zgui_*.c` masing-masing `<= 300 LOC`.
+   - Commit: `feat(gui): add ZFrame core, backend vtable, headless/Win32/GTK3 drivers` | Tag: `v3.1.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.1.0` sesuai manifest file di `ROADMAP.md`. Bagi menjadi 3 batch utuh; pastikan `zgui_win32.c` nol dependency eksternal selain library Win32 standar.
+
+---
+
+### `v3.2.0`: Kontrol Dasar `ZPanel`, `ZLabel`, `ZButton` & Event Klik
+
+1. **Identitas Versi:** `v3.2.0` | Fase 12 | `[Planned]` | Dependensi: `v3.1.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menambahkan komponen UI paling dasar agar aplikasi `ZFrame` bisa menampilkan teks, mengelompokkan kontrol di panel, dan merespons klik tombol.
+   - In Scope: `zpanel_new()`, `zpanel_add(panel, child)`, `zlabel_new(text)`, `zbutton_new(text)`, `zbutton_on_click(btn, fn)`, `zwidget_set_text`, `zwidget_get_text`, `zwidget_set_enabled`, `zwidget_set_visible`, `zframe_set_content(frame, widget)`, API simulasi klik `zgui_test_click(btn)` khusus mode headless.
+   - Out of Scope: layout manager multi-strategi (`v3.3.0`), text field (`v3.4.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.2.0` | 10 |
+   | `include/zgui.h` | Ubah | Tipe widget `PANEL`/`LABEL`/`BUTTON` dan properti dasar | 120 |
+   | `src/zgui_core.c` | Ubah | Tree parent-child & guard anti-cycle `zpanel_add` | 280 |
+   | `src/zgui_headless.c` | Ubah | State tree + `zgui_test_click()` untuk verifikasi CI | 240 |
+   | `src/zgui_win32.c` | Ubah | Kontrol `STATIC`/`BUTTON` + `WM_COMMAND` (`BN_CLICKED`) | 295 |
+   | `src/zgui_gtk.c` | Ubah | `GtkBox`/`GtkLabel`/`GtkButton` + signal `clicked` | 270 |
+   | `src/builtins_gui.c` | Ubah | Binding `zpanel_*`, `zlabel_*`, `zbutton_*`, `zwidget_*` | 230 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Anti-cycle guard: `zpanel_add(p, p)` atau menambahkan ancestor sebagai child wajib ditolak (`DIAG_RUNTIME`).
+   - Klik tombol memicu callback `.zvk` dengan menangkap error lewat `Diagnostic` agar exception tidak memutus message pump OS.
+   - Edge case wajib: tombol disabled (`set_enabled(btn, false)`) tidak memicu `on_click` baik di Win32, GTK3, maupun headless.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zgui.h, src/zgui_core.c, src/zgui_headless.c`.
+   - `Bagian 2/2: src/zgui_win32.c, src/zgui_gtk.c, src/builtins_gui.c`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   let f = zframe_new("Counter", 300, 160);
+   let p = zpanel_new();
+   let lbl = zlabel_new("Count: 0");
+   let btn = zbutton_new("+1");
+   let n = 0;
+   zbutton_on_click(btn, fn() {
+     n = n + 1;
+     zwidget_set_text(lbl, "Count: " + to_string(n));
+   });
+   zpanel_add(p, lbl);
+   zpanel_add(p, btn);
+   zframe_set_content(f, p);
+   zframe_show(f);
+   ```
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_controls.zvk
+   [OK]   test_button_click_updates_label
+   [OK]   test_disabled_button_ignores_click
+   Summary: 2 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_controls.zvk
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] `ZLabel`, `ZButton`, `ZPanel` berfungsi identik di headless, Win32, dan GTK3.
+   - [ ] Disabled button dan cycle parent-child ditangani benar.
+   - Commit: `feat(gui): add ZPanel, ZLabel, ZButton and click event dispatch` | Tag: `v3.2.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.2.0` sesuai manifest file di `ROADMAP.md`. Bagi 2 batch utuh dan sertakan guard anti-cycle `zpanel_add`.
+
+---
+
+### `v3.3.0`: Sistem Layout Manager (`Flow`, `Border`, `Grid`, `Box`)
+
+1. **Identitas Versi:** `v3.3.0` | Fase 12 | `[Planned]` | Dependensi: `v3.2.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menghadirkan sistem tata letak otomatis ala Java Swing (`FlowLayout`, `BorderLayout`, `GridLayout`, `BoxLayout`) sehingga antarmuka tidak memakai koordinat piksel hardcoded dan rapi saat jendela di-resize.
+   - In Scope: `include/zgui_layout.h`, `src/zgui_layout.c` (engine hitung geometri murni C11!), `zpanel_set_layout`, `zpanel_add_region(p, child, "NORTH"|"SOUTH"|"EAST"|"WEST"|"CENTER")`, properti `padding`, `gap`, auto-reflow pada `WM_SIZE` / `size-allocate`.
+   - Out of Scope: CSS Grid/Flexbox penuh, drag-resize splitter (`v3.7.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.3.0` | 10 |
+   | `include/zgui_layout.h` | Baru | Struct `ZRect`, `ZLayoutSpec`, enum `ZLayoutKind`, region Border | 65 |
+   | `src/zgui_layout.c` | Baru | Algoritma `flow`, `border`, `grid`, `box` murni (tanpa dependensi OS!) | 270 |
+   | `src/zgui_win32.c` | Ubah | Terapkan `MoveWindow` saat `WM_SIZE` memakai `zgui_layout_compute()` | 295 |
+   | `src/zgui_gtk.c` | Ubah | Gunakan `GtkFixed` + hasil `zgui_layout_compute()` agar identik lintas OS | 290 |
+   | `src/builtins_gui.c` | Ubah | Binding `zlayout_*`, `zpanel_set_layout`, `zpanel_add_region` | 265 |
+   | `tests/test_zgui_layout.c` | Baru | Unit test angka geometri exact (`ZRect`) untuk 4 layout & resize | 160 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Menghitung seluruh geometri di satu modul C11 murni (`src/zgui_layout.c`) menjamin tampilan Windows, GTK3, dan headless **konsisten 100%**.
+   - Edge case wajib: panel tanpa ukuran (0x0) atau tanpa child tidak memicu pembagian nol (`GridLayout(0, 0)` ditolak `DIAG_TYPE`); `BorderLayout` memastikan `CENTER` minimal berukuran `0x0` (tidak pernah negatif).
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zgui_layout.h, src/zgui_layout.c, tests/test_zgui_layout.c`.
+   - `Bagian 2/2: src/zgui_win32.c, src/zgui_gtk.c, src/builtins_gui.c, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   let root = zpanel_new();
+   zpanel_set_layout(root, zlayout_border(8, 6));
+   zpanel_add_region(root, zlabel_new("Header"), "NORTH");
+   zpanel_add_region(root, zbutton_new("OK"), "SOUTH");
+   ```
+   ```text
+   $ ./build/test_zgui_layout
+   [OK] test_zgui_layout: flow/border/grid/box 18 assertions passed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   make debug && valgrind --leak-check=full --error-exitcode=1 ./build/test_zgui_layout
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua 4 layout lolos uji geometri exact `ZRect` termasuk kasus resize sempit & kosong.
+   - [ ] Tidak ada nilai lebar/tinggi negatif pada output `zgui_layout_compute()`.
+   - Commit: `feat(gui): add cross-platform Flow/Border/Grid/Box layout engine` | Tag: `v3.3.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.3.0` sesuai manifest file di `ROADMAP.md`. Pusatkan perhitungan `ZRect` di `src/zgui_layout.c` tanpa OS call agar teruji murni di C11.
+
+---
+
+### `v3.4.0`: Input Teks & Formulir (`ZTextField`, `ZPasswordField`, `ZTextArea`)
+
+1. **Identitas Versi:** `v3.4.0` | Fase 12 | `[Planned]` | Dependensi: `v3.3.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: memungkinkan pembuatan form interaktif seperti login, kalkulator, dan editor catatan langsung di `ZFrame`.
+   - In Scope: `ztextfield_new(placeholder)`, `zpassword_new(placeholder)`, `ztextarea_new(rows, cols)`, `zwidget_get_text`, `zwidget_set_text`, `zwidget_on_change(fn)`, `zwidget_on_submit(fn)` (Enter di single-line), `zwidget_set_readonly`, `zwidget_focus`, urutan fokus Tab.
+   - Out of Scope: rich text formatting, syntax highlighting editor dalam `ZTextArea`.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.4.0` | 10 |
+   | `include/zgui.h` | Ubah | Enum `TEXTFIELD`/`PASSWORD`/`TEXTAREA` dan event `CHANGE`/`SUBMIT` | 150 |
+   | `src/zgui_headless.c` | Ubah | API `zgui_test_type(widget, text)` dan simulasi submit | 280 |
+   | `src/zgui_win32_ctrl.c` | Baru | Pemecahan kontrol Win32 (`EDIT`, `ES_PASSWORD`, `ES_MULTILINE`, `EN_CHANGE`) | 250 |
+   | `src/zgui_win32.c` | Ubah | Delegate kontrol input ke `zgui_win32_ctrl.c` | 260 |
+   | `src/zgui_gtk.c` | Ubah | `GtkEntry`, `gtk_entry_set_visibility(false)`, `GtkTextView` | 295 |
+   | `src/builtins_gui_input.c` | Baru | Binding built-in form input (menjaga `builtins_gui.c <= 300 LOC`) | 220 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - UTF-8 safety: pada Win32 konversi `wchar_t` (`MultiByteToWideChar`/`WideCharToMultiByte` `CP_UTF8`) agar karakter teks non-ASCII tetap aman.
+   - `ZPasswordField`: tidak pernah mencetak isi teks ke log debug internal.
+   - Edge case wajib: teks panjang > 64 KiB di `ZTextArea` dialokasikan dinamis (tanpa buffer statis tetap); `readonly` menolak modifikasi user tetapi tetap mengizinkan `zwidget_set_text` dari kode `.zvk`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zgui.h, src/zgui_headless.c, src/builtins_gui_input.c`.
+   - `Bagian 2/2: src/zgui_win32_ctrl.c, src/zgui_win32.c, src/zgui_gtk.c, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   let user = ztextfield_new("Username");
+   let pass = zpassword_new("Password");
+   zwidget_on_submit(pass, fn() {
+     println("Login:", zwidget_get_text(user));
+   });
+   ```
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_input.zvk
+   [OK]   test_textfield_change_and_submit
+   [OK]   test_password_masked_flag
+   Summary: 2 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_input.zvk
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua 3 kontrol teks dan event `on_change`/`on_submit` lolos uji headless dan compile Win32/GTK3.
+   - [ ] Teks panjang > 64 KiB tidak terpotong di buffer tetap.
+   - Commit: `feat(gui): add ZTextField, ZPasswordField, and ZTextArea controls` | Tag: `v3.4.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.4.0` sesuai manifest file di `ROADMAP.md`. Pecah kode Win32 ke `src/zgui_win32_ctrl.c` agar seluruh file tetap `<= 300 LOC`.
+
+---
+
+### `v3.5.0`: Kontrol Pilihan, Daftar & Nilai (`CheckBox`, `Radio`, `ComboBox`, `List`, `Slider`, `ProgressBar`)
+
+1. **Identitas Versi:** `v3.5.0` | Fase 12 | `[Planned]` | Dependensi: `v3.4.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: melengkapi komponen kontrol standar seperti Java Swing (`JCheckBox`, `JRadioButton`, `ButtonGroup`, `JComboBox`, `JList`, `JSlider`, `JProgressBar`).
+   - In Scope: `zcheckbox_new`, `zradio_new`, `zbuttongroup_new`/`add`, `zcombobox_new(items)`, `zlist_new(items)`, `zslider_new(min, max, val)`, `zprogress_new(max)`, event `on_value_change`/`on_select`, getter/setter nilai & index.
+   - Out of Scope: `ZTable` multi-kolom (`v3.7.0`), tree view.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.5.0` | 10 |
+   | `include/zgui.h` | Ubah | Enum kontrol pilihan/nilai & `ZButtonGroup` | 180 |
+   | `src/zgui_core.c` | Ubah | Eksklusivitas radio dalam `ZButtonGroup` & clamp slider/progress | 295 |
+   | `src/zgui_headless.c` | Ubah | Helper test pilih checkbox/radio/combo/slider | 295 |
+   | `src/zgui_win32_ctrl.c` | Ubah | Kontrol Win32 `BS_AUTOCHECKBOX`, `BS_AUTORADIOBUTTON`, `COMBOBOX`, `LISTBOX`, `TRACKBAR_CLASSW`, `PROGRESS_CLASSW` | 295 |
+   | `src/zgui_gtk_ctrl.c` | Baru | Pemecahan kontrol GTK3 (`GtkCheckButton`, `GtkComboBoxText`, `GtkScale`, dll.) | 250 |
+   | `src/builtins_gui_input.c` | Ubah | Binding built-in kontrol pilihan/nilai | 290 |
+   | `tests/test_zgui_select.zvk` | Baru | Uji mutual exclusion radio, bounds combo/list, clamp slider | 75 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `ZButtonGroup`: saat satu `ZRadioButton` dipilih, semua sibling lain di grup yang sama otomatis `false`.
+   - `ZSlider` & `ZProgressBar`: nilai di-clamp ke `[min, max]`; `min >= max` ditolak (`DIAG_TYPE`).
+   - Edge case wajib: `zcombobox_get_selected` mengembalikan `-1` saat belum ada item dipilih; indeks di luar rentang pada `set_selected` mengembalikan `DIAG_RUNTIME`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zgui.h, src/zgui_core.c, src/zgui_headless.c`.
+   - `Bagian 2/2: src/zgui_win32_ctrl.c, src/zgui_gtk_ctrl.c, src/builtins_gui_input.c, tests/test_zgui_select.zvk, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_select.zvk
+   [OK]   test_radio_group_exclusion
+   [OK]   test_slider_clamp_and_progress
+   [OK]   test_combobox_selection
+   Summary: 3 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_select.zvk
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Mutual exclusion radio, clamp slider/progress, dan bounds combo/list teruji.
+   - [ ] `comctl32` (`InitCommonControlsEx`) dipanggil benar di Win32.
+   - Commit: `feat(gui): add checkbox, radio group, combo, list, slider, and progress bar` | Tag: `v3.5.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.5.0` sesuai manifest file di `ROADMAP.md`. Pecah kontrol GTK3 ke `src/zgui_gtk_ctrl.c` dan pastikan `InitCommonControlsEx` aktif di Win32.
+
+---
+
+## Fase 13: `ZFrame` Lengkap — Dialog, Menu, Table, Canvas 2D & Rilis `v4.0.0` (`v3.6.0` sampai `v4.0.0`)
+
+### `v3.6.0`: Dialog Native (`ZOptionPane`, `ZFileChooser`), Menu Bar & Shortcut
+
+1. **Identitas Versi:** `v3.6.0` | Fase 13 | `[Planned]` | Dependensi: `v3.5.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menghadirkan dialog sistem ala `JOptionPane` & `JFileChooser`, menu bar (`ZMenuBar`/`ZMenu`/`ZMenuItem`), popup klik kanan, dan shortcut keyboard (`Ctrl+S`, `F5`).
+   - In Scope: `zdialog_alert`, `zdialog_confirm` (bool), `zdialog_prompt` (string|null), `zfile_open(filter)`, `zfile_save(filter)`, `zmenubar_new`, `zmenu_new`, `zmenuitem_new(label, shortcut, fn)`, `zframe_set_menubar`, `zframe_on_closing(fn)` (dapat membatalkan close bila return `false`).
+   - Out of Scope: custom modal builder bebas (`v3.9.0`), drag-and-drop file (`v4.4.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.6.0` | 10 |
+   | `src/zgui_win32_dlg.c` | Baru | `MessageBoxW`, `GetOpenFileNameW`, `GetSaveFileNameW`, `HMENU`, `ACCEL` | 260 |
+   | `src/zgui_gtk_dlg.c` | Baru | `GtkMessageDialog`, `GtkFileChooserDialog`, `GtkMenuBar`, `GtkAccelGroup` | 240 |
+   | `src/zgui_headless.c` | Ubah | Backend inti headless; pindahkan mock dialog/OS ke `zgui_headless_ext.c` | 220 |
+   | `src/zgui_headless_ext.c` | Baru | Queue respon mock dialog, file chooser, dan event lanjutan (`<= 250 LOC`) | 140 |
+   | `src/builtins_gui_dlg.c` | Baru | Binding `zdialog_*`, `zfile_*`, `zmenu*` | 230 |
+   | `include/zgui_backend.h` | Ubah | Tambah method vtable dialog, menu, dan closing cancel | 105 |
+   | `Makefile` | Ubah | Tambah file baru & pastikan `-lcomdlg32` aktif di `windows` | 115 |
+   | `tests/test_zgui_dlg.zvk` | Baru | Uji alert/confirm/prompt, open/save cancel, cancel `on_closing` | 70 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `zfile_open` / `zfile_save` mengembalikan `null` saat user menekan Cancel (bukan melempar error runtime).
+   - Format filter: `"Zevqir Files (*.zvk)|*.zvk|All Files (*.*)|*.*"`.
+   - `on_closing`: mengembalikan `false` membatalkan penutupan jendela (berguna untuk konfirmasi *"Ada perubahan belum disimpan"*).
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zgui_backend.h, src/zgui_win32_dlg.c, src/zgui_gtk_dlg.c`.
+   - `Bagian 2/2: src/zgui_headless.c, src/zgui_headless_ext.c, src/builtins_gui_dlg.c, Makefile, tests/test_zgui_dlg.zvk`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_dlg.zvk
+   [OK]   test_confirm_and_prompt
+   [OK]   test_file_chooser_cancel_returns_null
+   [OK]   test_on_closing_veto
+   Summary: 3 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_dlg.zvk
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua dialog native dan cancel flow mengembalikan tipe nilai tepat (`bool`/`string`/`null`).
+   - [ ] Shortcut menu bar memicu callback tanpa bentrok teks input.
+   - Commit: `feat(gui): add ZOptionPane dialogs, ZFileChooser, menu bar, and shortcuts` | Tag: `v3.6.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.6.0` sesuai manifest file di `ROADMAP.md`. Pastikan `GetOpenFileNameW` di Win32 tidak memodifikasi working directory (`OFN_NOCHANGEDIR`).
+
+---
+
+### `v3.7.0`: `ZTable`, `ZScrollPane`, `ZTabPane` & `ZSplitPane`
+
+1. **Identitas Versi:** `v3.7.0` | Fase 13 | `[Planned]` | Dependensi: `v3.6.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: mendukung aplikasi bisnis/data (seperti mutasi transaksi bank, inventory, atau log viewer) dengan tabel sortir/seleksi, area scroll, tab multi-halaman, dan panel geser.
+   - In Scope: `ztable_new(columns)`, `ztable_set_rows(tbl, rows)`, `ztable_on_select(tbl, fn)`, `ztable_sort_by(tbl, col, asc)`, `zscroll_new(child)`, `ztab_new()`/`ztab_add(tab, title, child)`, `zsplit_new(orient, first, second, ratio)`.
+   - Out of Scope: virtual table jutaan baris, inline cell editing kompleks.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.7.0` | 10 |
+   | `src/zgui_table.c` | Baru | Model data `ZTableModel`, sortir stabil numerik/teks, seleksi baris | 240 |
+   | `src/zgui_win32_adv.c` | Baru | `WC_LISTVIEWW` (`LVS_REPORT`), `WC_TABCONTROLW`, scroll container, split bar | 280 |
+   | `src/zgui_gtk_adv.c` | Baru | `GtkTreeView`, `GtkScrolledWindow`, `GtkNotebook`, `GtkPaned` | 260 |
+   | `src/builtins_gui_adv.c` | Baru | Binding `ztable_*`, `zscroll_*`, `ztab_*`, `zsplit_*` | 230 |
+   | `include/zgui_backend.h` | Ubah | Tambah method vtable container lanjutan | 130 |
+   | `Makefile` | Ubah | Daftarkan sumber baru | 120 |
+   | `tests/test_zgui_table.zvk` | Baru | Uji sortir kolom, baris kosong, seleksi, tab switching | 85 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `ZTableModel`: menolak baris dengan jumlah kolom != jumlah header (`DIAG_TYPE`).
+   - Sortir angka mendeteksi kolom numerik vs string secara konsisten dan bersifat stabil.
+   - Edge case wajib: `zsplit_new` meng-clamp rasio awal ke `[0.1, 0.9]`; tabel dengan 0 baris tetap render header rapi tanpa crash.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zgui_backend.h, src/zgui_table.c, src/builtins_gui_adv.c`.
+   - `Bagian 2/2: src/zgui_win32_adv.c, src/zgui_gtk_adv.c, Makefile, tests/test_zgui_table.zvk`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_table.zvk
+   [OK]   test_table_sort_numeric_and_text
+   [OK]   test_table_column_mismatch_rejected
+   [OK]   test_tab_and_split_ratio
+   Summary: 3 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_table.zvk
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] `ZTable` sortir, seleksi, mismatch validation, `ZTabPane`, `ZSplitPane`, dan `ZScrollPane` lolos uji.
+   - [ ] Semua file sumber `<= 300 LOC`.
+   - Commit: `feat(gui): add ZTable, ZScrollPane, ZTabPane, and ZSplitPane` | Tag: `v3.7.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.7.0` sesuai manifest file di `ROADMAP.md`. Pisahkan model tabel ke `src/zgui_table.c` agar bebas OS call.
+
+---
+
+### `v3.8.0`: `ZCanvas` 2D Drawing, `ZTimer` & Event Mouse/Keyboard
+
+1. **Identitas Versi:** `v3.8.0` | Fase 13 | `[Planned]` | Dependensi: `v3.7.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: memungkinkan grafik kustom, visualisasi data, game 2D sederhana, dan animasi di atas `ZCanvas` dengan loop repaint berbasis `ZTimer`.
+   - In Scope: `zcanvas_new(w, h)`, `zcanvas_on_paint(c, fn)`, `zcanvas_repaint(c)`, command draw (`zdraw_clear`, `zdraw_line`, `zdraw_rect`, `zdraw_fill_rect`, `zdraw_circle`, `zdraw_text`, `zdraw_image` BMP/PNG dasar), `ztimer_new(ms, fn)`/`start`/`stop`, event `on_mouse_down`/`move`/`up`/`wheel`, `on_key_down`/`up`.
+   - Out of Scope: WebGL/OpenGL 3D shader, audio mixer.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.8.0` | 10 |
+   | `include/zgui_draw.h` | Baru | Struct command list `ZDrawCmd`, warna RGBA, API `zdraw_*` | 70 |
+   | `src/zgui_draw.c` | Baru | Buffer command list 2D lintas OS (double-buffered, zero flicker) | 220 |
+   | `src/zgui_win32_draw.c` | Baru | Renderer GDI double-buffer (`CreateCompatibleDC`), `SetTimer`, mouse/key events | 280 |
+   | `src/zgui_gtk_draw.c` | Baru | Renderer Cairo di `GtkDrawingArea`, `g_timeout_add`, mouse/key events | 260 |
+   | `src/builtins_gui_draw.c` | Baru | Binding `zcanvas_*`, `zdraw_*`, `ztimer_*` | 240 |
+   | `Makefile` | Ubah | Link file baru + cek `-lgdi32` (Win32) / Cairo dari `gtk+-3.0` | 125 |
+   | `tests/test_zgui_draw.zvk` | Baru | Verifikasi command list headless, warna hex invalid, timer tick/stop | 85 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Setiap frame `on_paint` merekam `ZDrawCmd` ke buffer bersih lalu di-flush sekaligus ke double-buffer Win32/Cairo agar bebas flicker.
+   - Warna mendukung string `"#RRGGBB"` atau `"#RRGGBBAA"`; string invalid mengembalikan `DIAG_TYPE`.
+   - Edge case wajib: `ztimer_new` menolak interval `< 1` ms; memanggil `ztimer_stop` saat callback berjalan tidak memicu double-free; ukuran command list dibatasi (default 16.384 cmd/frame).
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zgui_draw.h, src/zgui_draw.c, src/builtins_gui_draw.c`.
+   - `Bagian 2/2: src/zgui_win32_draw.c, src/zgui_gtk_draw.c, Makefile, tests/test_zgui_draw.zvk`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_draw.zvk
+   [OK]   test_canvas_command_list
+   [OK]   test_invalid_hex_color_rejected
+   [OK]   test_timer_ticks_and_stop
+   Summary: 3 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_draw.zvk
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Double-buffer Win32 & Cairo bebas flicker dan bebas GDI handle leak.
+   - [ ] `ZDrawCmd` headless memvalidasi jumlah & parameter setiap command.
+   - Commit: `feat(gui): add ZCanvas 2D draw list, ZTimer, and mouse/keyboard events` | Tag: `v3.8.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.8.0` sesuai manifest file di `ROADMAP.md`. Pastikan `DeleteDC`/`DeleteObject` selalu dipanggil di `zgui_win32_draw.c` agar bebas GDI leak.
+
+---
+
+### `v3.9.0`: Theming Light/Dark, HiDPI Scaling & `examples/bank_system_gui.zvk`
+
+1. **Identitas Versi:** `v3.9.0` | Fase 13 | `[Planned]` | Dependensi: `v3.8.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: merapikan tampilan aplikasi `ZFrame` dengan tema Light/Dark terpadu, DPI scaling di monitor resolusi tinggi, helper gaya per widget, dan contoh aplikasi nyata lengkap **`examples/bank_system_gui.zvk`** (versi desktop dari `bank_system.zvk`).
+   - In Scope: `ztheme_set("light"|"dark"|map)`, `zwidget_set_style(w, map)` (`bg`, `fg`, `font_size`, `font_family`, `bold`), DPI awareness (`SetProcessDpiAwarenessContext` di Win32, scale factor di GTK3), declarative builder helper (`examples/ui_builder.zvk`), dan `examples/bank_system_gui.zvk`.
+   - Out of Scope: CSS engine penuh, stylesheet eksternal dengan media queries.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `3.9.0` | 10 |
+   | `src/zgui_theme.c` | Baru | Palet default Light/Dark, validasi hex, DPI scale helper | 190 |
+   | `src/zgui_win32.c` | Ubah | Per-monitor DPI awareness & `WM_CTLCOLOR*` brush cache | 295 |
+   | `src/zgui_gtk.c` | Ubah | Apply `GtkCssProvider` dari `ZTheme` & widget style | 295 |
+   | `src/builtins_gui.c` | Ubah | Tambah `ztheme_set`, `ztheme_get`, `zwidget_set_style` | 290 |
+   | `examples/bank_system_gui.zvk` | Baru | Aplikasi ATM BCA GUI lengkap (login PIN, tarik, transfer, riwayat `ZTable`) | 220 |
+   | `tests/test_zgui_theme.zvk` | Baru | Uji switch Light/Dark, style invalid, alur ATM GUI headless | 90 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `ZTheme` bawaan menjaga rasio kontras teks/latar >= 4.5:1 di kedua tema (Light dan Dark).
+   - Cache `HBRUSH` di Win32 dibebaskan saat tema berubah atau window dihancurkan.
+   - `examples/bank_system_gui.zvk` memanfaatkan `ZFrame`, `ZPasswordField`, `ZTabPane`, `ZButton`, `ZTable`, `ZOptionPane`, dan `ZTheme`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, src/zgui_theme.c, src/zgui_win32.c, src/zgui_gtk.c`.
+   - `Bagian 2/2: src/builtins_gui.c, examples/bank_system_gui.zvk, tests/test_zgui_theme.zvk, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_theme.zvk
+   [OK]   test_theme_light_dark_switch
+   [OK]   test_bank_gui_login_and_withdraw
+   Summary: 2 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_theme.zvk
+   make gui && make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Switch tema Light/Dark memperbarui warna widget tanpa restart app.
+   - [ ] `examples/bank_system_gui.zvk` lolos alur ATM lengkap di mode headless.
+   - Commit: `feat(gui): add Light/Dark theming, HiDPI scaling, and bank_system_gui example` | Tag: `v3.9.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v3.9.0` sesuai manifest file di `ROADMAP.md`. Pastikan `HBRUSH` di-cache dan dibebaskan bersih saat ganti tema.
+
+---
+
+### `v4.0.0`: Rilis Stabil `ZFrame` v4 (`docs/ZFRAME_GUIDE.md` & `zevqir init --gui`)
+
+1. **Identitas Versi:** `v4.0.0` | Fase 13 | `[Planned]` | Dependensi: `v3.9.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: mengunci API `ZFrame` v4 sebagai framework desktop GUI stabil di Zevqir lengkap dengan panduan pengguna, template proyek GUI, dan verifikasi lintas platform.
+   - In Scope: flag `zevqir init <name> --gui`, `docs/ZFRAME_GUIDE.md`, `tests/test_gui_suite.sh`, pembaruan `README.md`, `CHANGELOG.md`, `docs/LANGUAGE_SPEC.md`, dan build CI artifact `windows-gui`.
+   - Out of Scope: System Tray/Drag-Drop (`v4.4.0`), `invoke_later` multithread (`v4.5.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.0.0` | 10 |
+   | `src/pkg_cmd.c` | Ubah | Tambah template `zevqir init <name> --gui` | 290 |
+   | `docs/ZFRAME_GUIDE.md` | Baru | Panduan lengkap `ZFrame`, layout, dialog, `ZTable`, `ZCanvas`, tema | 280 |
+   | `tests/test_gui_suite.sh` | Baru | Jalankan seluruh test `ZFrame` headless di bawah ASan & Valgrind | 80 |
+   | `README.md` | Ubah | Tambahkan bagian desktop `ZFrame` & tangkapan/contoh kode singkat | 180 |
+   | `CHANGELOG.md` | Ubah | Rekap rilis `v3.1.0` sampai `v4.0.0` | 120 |
+   | `.github/workflows/release.yml` | Ubah | Jalankan `tests/test_gui_suite.sh` sebelum rilis | 135 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - API `zframe_*`, `zpanel_*`, `zlayout_*`, `zwidget_*`, `zdialog_*`, `ztable_*`, `zcanvas_*`, `ztheme_*` dikunci (perubahan breaking berikutnya hanya boleh di `v5.0.0` atau mayor berikutnya).
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - Seluruh 7 file manifest utuh dan sinkron dengan binary `v4.0.0`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir init kasir_app --gui
+   [OK] Created kasir_app/zevqir.toml and kasir_app/src/main.zvk (ZFrame template)
+   $ bash tests/test_gui_suite.sh
+   [OK] ZFrame headless suite: 100% passed, 0 leaks
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_gui_suite.sh
+   make gui && make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] `zevqir init --gui` menghasilkan app siap jalan.
+   - [ ] Seluruh test GUI headless lolos Valgrind 0 leak dan ASan 0 error.
+   - [ ] Smoke manual window asli terverifikasi minimal di Win32 atau WSLg.
+   - Commit: `release: Zevqir v4.0.0 stable ZFrame desktop GUI` | Tag: `v4.0.0`.
+9. **Handoff Prompt:**
+   > Finalisasi Zevqir `v4.0.0` sesuai manifest file di `ROADMAP.md`. Pastikan `docs/ZFRAME_GUIDE.md` mencerminkan signature fungsi aktual tanpa mengarang fitur.
+
+---
+
+## Fase 14: DAP Debugger, Ekstensi Ekosistem & Concurrency (`v4.1.0` sampai `v4.5.0`)
+
+### `v4.1.0`: DAP Debugger (`zevqir debug`)
+
+1. **Identitas Versi:** `v4.1.0` | Fase 14 | `[Planned]` | Dependensi: `v4.0.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menghadirkan pengalaman debug visual (breakpoint, step over/into/out, watch variabel, call stack) di Zed dan VS Code melalui Debug Adapter Protocol (DAP) over stdio.
+   - In Scope: `include/dap.h`, `src/dap.c`, hook step/breakpoint di `src/vm.c` dan `src/eval.c`, perintah `zevqir debug` (`initialize`, `launch`, `setBreakpoints`, `threads`, `stackTrace`, `scopes`, `variables`, `continue`, `next`, `stepIn`, `stepOut`, `disconnect`).
+   - Out of Scope: reverse debugging, remote TCP attach lintas host.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.1.0` | 10 |
+   | `include/dap.h` | Baru | Tabel breakpoint, mode step, callback hook VM/evaluator | 65 |
+   | `src/dap_state.c` | Baru | Penyimpanan breakpoint `file:line`, filter frame, inspect variabel | 210 |
+   | `src/dap.c` | Baru | Protocol loop JSON-RPC `Content-Length` DAP (binary mode di Windows) | 280 |
+   | `src/vm.c` | Ubah | Panggil `dap_on_line()` bila debugger aktif | 295 |
+   | `src/cli_dispatch.c` | Ubah | Tambah subcommand `zevqir debug` | 210 |
+   | `tests/test_dap.py` | Baru | Skenario setBreakpoint -> launch -> hit -> variables -> step -> exit | 150 |
+   | `Makefile` | Ubah | Daftarkan `src/dap*.c` | 130 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Saat debugger tidak aktif (`ctx->dap == NULL`), overhead hook hanya 1 perbandingan pointer per baris. Pemetaan IP ke baris langsung memakai `bc_line_for_ip()` dari tabel RLE `.zbc` (`v2.3.0`) tanpa mengubah format file.
+   - Framing DAP memakai `Content-Length: ...\r\n\r\n` dan `_setmode(_O_BINARY)` di Windows (memakai pola `src/lsp.c`).
+   - Edge case wajib: breakpoint pada baris kosong/komentar diselesaikan ke baris executable berikutnya atau ditandai `verified: false`; `disconnect` saat paused keluar bersih tanpa deadlock.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/dap.h, src/dap_state.c, src/dap.c`.
+   - `Bagian 2/2: src/vm.c, src/cli.c, tests/test_dap.py, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ python3 tests/test_dap.py
+   [OK] initialize / setBreakpoints / launch
+   [OK] stopped at examples/hello.zvk:2 (reason=breakpoint)
+   [OK] scopes / variables -> nama="Akmal Raditya Wijaya"
+   [OK] next / continue / terminated
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   python3 tests/test_dap.py
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua perintah DAP inti lolos `tests/test_dap.py`.
+   - [ ] `src/dap.c` dan `src/dap_state.c` masing-masing `<= 300 LOC`.
+   - [ ] Valgrind 0 leak pada sesi debug penuh.
+   - Commit: `feat(debug): add stdio DAP debugger with breakpoints and stepping` | Tag: `v4.1.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.1.0` sesuai manifest file di `ROADMAP.md`. Bagi 2 batch utuh dan gunakan binary stdio mode di Windows.
+
+---
+
+### `v4.2.0`: Ekstensi Zed & VS Code v2 (CodeLens, Test Explorer & Inlay Hints)
+
+1. **Identitas Versi:** `v4.2.0` | Fase 14 | `[Planned]` | Dependensi: `v4.1.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: meningkatkan ekstensi VS Code dan Zed ke level IDE harian dengan tombol Run/Debug langsung di atas fungsi `fn`/`test_*`, panel Test Explorer, inline type hints, dan konfigurasi debugger otomatis.
+   - In Scope: LSP `textDocument/inlayHint` & `textDocument/codeLens`, client TypeScript minimal di `extensions/zevqir-vscode/src/extension.ts` (LSP + DAP + Test Explorer dari `zevqir test --json`), update `extensions/zevqir-zed/src/lib.rs` (DAP adapter & runnable `ZFrame`).
+   - Out of Scope: publish marketplace & Neovim (`v4.3.0`).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.2.0` | 10 |
+   | `src/lsp_features.c` | Ubah | Tambah `textDocument/inlayHint` (inferensi tipe `let`) & `codeLens` | 295 |
+   | `extensions/zevqir-vscode/src/extension.ts` | Baru | Aktivasi LSP, DAP debug config, CodeLens Run/Debug, Test Controller | 240 |
+   | `extensions/zevqir-vscode/package.json` | Ubah | Kontribusi `debuggers`, `commands`, `menus`, `activationEvents` | 140 |
+   | `extensions/zevqir-vscode/tsconfig.json` | Baru | Konfigurasi build TypeScript ekstensi | 20 |
+   | `extensions/zevqir-zed/src/lib.rs` | Ubah | Tambah `get_dap_binary` untuk `zevqir debug` | 140 |
+   | `extensions/zevqir-zed/languages/zevqir/runnables.scm` | Ubah | Capture `fn main` & `test_*` untuk tombol gutter run | 45 |
+   | `tests/test_lsp_v2.py` | Baru | Uji `inlayHint` dan `codeLens` | 90 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `inlayHint`: menampilkan tipe hasil inferensi untuk deklarasi `let x = ...;` tanpa anotasi eksplisit.
+   - `TestController` VS Code memanggil `zevqir test --json <file>` agar status lulus/gagal langsung muncul per item di sidebar.
+   - Edge case wajib: bila binary `zevqir` belum ada di `PATH`, ekstensi menampilkan pesan error jelas + tautan GitHub Releases (tanpa crash/loop restart).
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, src/lsp_features.c, tests/test_lsp_v2.py, extensions/zevqir-zed/*`.
+   - `Bagian 2/2: extensions/zevqir-vscode/package.json, tsconfig.json, src/extension.ts`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ python3 tests/test_lsp_v2.py
+   [OK] inlayHint returned ': int' for 'let count = 10;'
+   [OK] codeLens returned Run/Test commands for fn main and test_add
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   python3 tests/test_lsp_v2.py
+   cargo build --release --target wasm32-wasip1 --manifest-path extensions/zevqir-zed/Cargo.toml
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] `inlayHint` dan `codeLens` lolos uji `tests/test_lsp_v2.py`.
+   - [ ] Ekstensi VS Code compile bersih `tsc --noEmit` dan Zed WASM build sukses.
+   - Commit: `feat(ext): add CodeLens, Test Explorer, inlay hints, and DAP integration` | Tag: `v4.2.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.2.0` sesuai manifest file di `ROADMAP.md`. Tulis seluruh file ekstensi Zed & VS Code utuh tanpa placeholder.
+
+---
+
+### `v4.3.0`: Web Playground (`.wasm`), Plugin Neovim & Paket `.vsix`
+
+1. **Identitas Versi:** `v4.3.0` | Fase 14 | `[Planned]` | Dependensi: `v4.2.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: memperluas jangkauan pengguna sehingga Zevqir bisa dicoba langsung di browser tanpa install apa pun, dipakai di Neovim, dan di-install via paket `.vsix` resmi.
+   - In Scope: target build Emscripten `playground/` (HTML/CSS/JS minimal + `zevqir_wasm.c` sandboxed tanpa akses filesystem/network), plugin `extensions/zevqir-nvim/` (`ftdetect`, `syntax`/Tree-sitter, LSP/DAP config), script packaging `scripts/package-vscode.sh` (`.vsix`), panduan PR ikon `.zvk` ke `material-icon-theme`.
+   - Out of Scope: backend cloud sandbox untuk eksekusi `.zvk`, publish akun publisher berbayar.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.3.0` | 10 |
+   | `src/zevqir_wasm.c` | Baru | Entrypoint C11 ke Emscripten (`zevqir_eval_mem(src)` + capture stdout/stderr) | 110 |
+   | `playground/index.html` | Baru | UI minimalis editor + console output + tombol Run & contoh snippet | 120 |
+   | `playground/app.js` | Baru | Loader WASM, sandboxed runner, share URL base64 hash | 140 |
+   | `extensions/zevqir-nvim/ftdetect/zevqir.lua` | Baru | Deteksi ekstensi `.zvk` -> filetype `zevqir` | 10 |
+   | `extensions/zevqir-nvim/lua/zevqir/init.lua` | Baru | Setup `nvim-lspconfig`, `nvim-dap`, dan perintah `:ZevqirRun` | 110 |
+   | `extensions/zevqir-nvim/README.md` | Baru | Panduan instalasi via `lazy.nvim` | 50 |
+   | `scripts/package-vscode.sh` | Baru | Compile TypeScript & paketkan `zevqir-vscode.vsix` via `vsce` | 35 |
+   | `docs/MARKETPLACE_GUIDE.md` | Baru | Checklist publish Zed extension, VS Code `.vsix`, & PR icon theme | 85 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Sandbox WASM wajib mematikan `fs_*`, `http_*`, `env_*`, dan memasang `--max-steps 100000` default agar tab browser tidak freeze pada infinite loop.
+   - `playground/index.html` bersih tanpa tracker/dependency CDN berat.
+   - Edge case wajib: kode dengan infinite loop di playground berhenti rapi dengan pesan `exceeded max execution steps`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, src/zevqir_wasm.c, playground/index.html, playground/app.js`.
+   - `Bagian 2/2: extensions/zevqir-nvim/*, scripts/package-vscode.sh, docs/MARKETPLACE_GUIDE.md`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ emcc --version && make wasm
+   [OK] Built playground/dist/zevqir.wasm
+   $ bash scripts/package-vscode.sh
+   [OK] Packaged dist/zevqir-vscode-4.3.0.vsix
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   make wasm
+   bash scripts/package-vscode.sh
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] `zevqir_wasm.c` menolak `fs_*`/`http_*` dan menahan infinite loop via `--max-steps`.
+   - [ ] Plugin Neovim bebas error syntax Lua.
+   - [ ] Paket `.vsix` dan dokumentasi marketplace siap dipakai.
+   - Commit: `feat(ext): add WASM playground, Neovim plugin, and VSIX packager` | Tag: `v4.3.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.3.0` sesuai manifest file di `ROADMAP.md`. Pastikan build WASM mematikan I/O berisiko dan membatasi langkah eksekusi.
+
+---
+
+### `v4.4.0`: `ZFrame` Desktop Ekstensi (`SystemTray`, `Clipboard`, `Notify`, Drag & Drop, `ZChart`)
+
+1. **Identitas Versi:** `v4.4.0` | Fase 14 | `[Planned]` | Dependensi: `v4.3.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: menambah integrasi OS modern pada aplikasi desktop `ZFrame` serta widget visualisasi data bawaan (`ZChart`).
+   - In Scope: `zclipboard_get()`/`set(text)`, `znotify(title, body)`, `ztray_new(icon, tooltip)`/`add_item`/`show`/`hide`, event `zframe_on_drop_files(frame, fn)` (menerima `array<string>` path file), dan `zchart_new("bar"|"line", labels, values)` di atas `ZCanvas`.
+   - Out of Scope: WebView browser terbenam, audio recording.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.4.0` | 10 |
+   | `src/zgui_win32_os.c` | Baru | `OpenClipboard`, `Shell_NotifyIconW` (tray/toast), `WM_DROPFILES` | 250 |
+   | `src/zgui_gtk_os.c` | Baru | `GtkClipboard`, `libnotify`/status icon, `drag-data-received` | 230 |
+   | `src/zgui_headless_ext.c` | Ubah | Mock clipboard, tray menu, notification log, drag-drop event | 220 |
+   | `src/zgui_chart.c` | Baru | Renderer `ZChart` bar/line ke `ZDrawCmd` (grid, axis, label) | 220 |
+   | `src/builtins_gui_ext.c` | Baru | Binding `zclipboard_*`, `znotify`, `ztray_*`, `zframe_on_drop_files`, `zchart_*` | 230 |
+   | `Makefile` | Ubah | Link `src/zgui_win32_os.c` / `src/zgui_gtk_os.c` / `zgui_chart.c` | 135 |
+   | `tests/test_zgui_ext.zvk` | Baru | Uji clipboard, notify, tray, drop files, chart mismatch validation | 85 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `ZChart`: panjang `labels` != panjang `values` ditolak (`DIAG_TYPE`); nilai negatif dan dataset kosong digambar tanpa pembagian nol.
+   - `Shell_NotifyIconW(NIM_DELETE, ...)` wajib dipanggil saat exit/destroy agar ikon ghost tidak tertinggal di taskbar Windows.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, src/zgui_chart.c, src/builtins_gui_ext.c, tests/test_zgui_ext.zvk`.
+   - `Bagian 2/2: src/zgui_win32_os.c, src/zgui_gtk_os.c, src/zgui_headless_ext.c, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_ext.zvk
+   [OK]   test_clipboard_roundtrip
+   [OK]   test_drop_files_event
+   [OK]   test_chart_bar_and_line
+   Summary: 3 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_zgui_ext.zvk
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Semua fitur OS integration dan `ZChart` lolos headless & compile Win32/GTK3.
+   - [ ] Tray icon dibersihkan saat shutdown Windows.
+   - Commit: `feat(gui): add clipboard, notify, system tray, drag-drop, and ZChart` | Tag: `v4.4.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.4.0` sesuai manifest file di `ROADMAP.md`. Pastikan `NIM_DELETE` selalu dipanggil saat aplikasi keluar di Win32.
+
+---
+
+### `v4.5.0`: Konkurensi Aman (`ZThread`, `ZChannel`) & `ZFrame.invoke_later`
+
+1. **Identitas Versi:** `v4.5.0` | Fase 14 | `[Planned]` | Dependensi: `v4.4.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: memungkinkan tugas berat (download HTTP, parsing file besar, kalkulasi) berjalan di background thread tanpa membekukan UI `ZFrame` ataupun menyebabkan data race pada `Env`.
+   - In Scope: `include/zthread.h`, `src/zthread.c` (`pthread` di Linux, Win32 threads di Windows), `zchannel_new(cap)`/`send`/`recv`/`close`, `zspawn(fn_name, arg)` (mengirim salinan nilai serialized/deep-clone ke VM terisolasi!), `zframe_invoke_later(frame, fn)` (mirip `SwingUtilities.invokeLater`!).
+   - Out of Scope: shared mutable global state antar thread (sengaja dilarang demi keamanan memori), async/await keyword.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.5.0` | 10 |
+   | `include/zthread.h` | Baru | Abstraksi mutex, condvar, thread, `ZChannel`, queue `invoke_later` | 75 |
+   | `src/zthread.c` | Baru | Bounded channel MPMC & isolasi clone `ZValue` lintas thread | 260 |
+   | `src/builtins_thread.c` | Baru | Binding `zchannel_*`, `zspawn`, `zjoin`, `zframe_invoke_later` | 210 |
+   | `src/zgui_invoke.c` | Baru | Helper queue drain `invoke_later` untuk menjaga driver Win32/GTK `<= 280 LOC` | 90 |
+   | `src/zgui_win32.c` | Ubah | 10-line hook `PostMessageW(WM_APP + 1)` ke `zgui_invoke_drain()` | 275 |
+   | `src/zgui_gtk.c` | Ubah | 10-line hook `g_idle_add` ke `zgui_invoke_drain()` | 275 |
+   | `Makefile` | Ubah | Link `-lpthread` di Linux | 140 |
+   | `tests/test_thread.zvk` | Baru | Uji producer-consumer channel, join error propagation, `invoke_later` | 90 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Model *share-nothing message passing*: setiap worker `zspawn` menjalankan `EvalContext`/`VmState` sendiri sehingga tidak perlu global interpreter lock dan bebas data race pada `Env`/`ZMap`.
+   - `zframe_invoke_later` wajib mengeksekusi callback `.zvk` **di thread UI utama** (bukan di worker thread).
+   - Edge case wajib: `zchannel_send` pada channel yang sudah ditutup mengembalikan `DIAG_RUNTIME`; batas default 64 worker aktif agar tidak fork/thread bomb.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zthread.h, src/zthread.c, src/builtins_thread.c`.
+   - `Bagian 2/2: src/zgui_invoke.c, src/zgui_win32.c, src/zgui_gtk.c, Makefile, tests/test_thread.zvk`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ZEVQIR_GUI=headless ./build/zevqir test tests/test_thread.zvk
+   [OK]   test_channel_producer_consumer
+   [OK]   test_worker_invoke_later_ui_thread
+   [OK]   test_closed_channel_error
+   Summary: 3 passed, 0 failed
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   ZEVQIR_GUI=headless ./build/zevqir test tests/test_thread.zvk
+   clang -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=thread -Iinclude src/*.c -lpthread -lm -o build/zevqir_tsan
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Bebas data race pada ThreadSanitizer (`-fsanitize=thread`).
+   - [ ] `invoke_later` terbukti berjalan di thread UI pada Windows dan GTK3.
+   - Commit: `feat(concurrency): add share-nothing ZThread, ZChannel, and invoke_later` | Tag: `v4.5.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.5.0` sesuai manifest file di `ROADMAP.md`. Gunakan isolasi state VM per worker (tanpa shared mutable `Env`) dan verifikasi dengan TSan.
+
+---
+
+## Fase 15: Jaringan Lanjutan, Native FFI, Bundler & Rilis `v5.0.0` (`v4.6.0` sampai `v5.0.0`)
+
+### `v4.6.0`: WebSocket, TLS/HTTPS Opsional, SSE & Multipart Upload
+
+1. **Identitas Versi:** `v4.6.0` | Fase 15 | `[Planned]` | Dependensi: `v4.5.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: memodernisasi lapisan jaringan Zevqir agar mendukung aplikasi real-time (chat/live dashboard), upload file, dan koneksi HTTPS aman.
+   - In Scope: RFC 6455 WebSocket handshake + frame text/ping/pong/close (`http_ws`, `ws_send`, `ws_connect`), SSE helper (`http_sse_send`), multipart/form-data parser (batas file 16 MiB), TLS opsional (`WITH_TLS=1` memakai `mbedTLS`/`OpenSSL` sehingga build default tetap zero-dep).
+   - Out of Scope: HTTP/3 QUIC, implementasi kriptografi TLS buatan sendiri (dilarang demi keamanan).
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.6.0` | 10 |
+   | `include/tls.h` | Baru | Abstraksi `ZTlsCtx`/`ZTlsConn` (plain atau `#ifdef ZEVQIR_WITH_TLS`) | 50 |
+   | `src/tls_mbedtls.c` | Baru | Implementasi TLS client/server opsional via mbedTLS (validasi sertifikat ON default) | 220 |
+   | `src/http_ws.c` | Baru | SHA-1 + Base64 handshake RFC 6455 + framing WebSocket | 270 |
+   | `src/http_multipart.c` | Baru | Parser streaming boundary `multipart/form-data` (batas 16 MiB) | 240 |
+   | `src/http_client.c` | Ubah | Dukung `https://` saat `WITH_TLS=1` | 295 |
+   | `src/builtins_ws.c` | Baru | Binding `http_ws`, `ws_send`, `ws_connect`, `http_sse_send` | 180 |
+   | `Makefile` | Ubah | Opsi `WITH_TLS=1` | 145 |
+   | `tests/test_ws_multipart.sh` | Baru | Uji WebSocket echo, SSE event, dan upload multipart + reject oversized | 110 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - TLS client **wajib** memverifikasi sertifikat host secara default (tidak boleh `verify=none` default).
+   - WebSocket server wajib menangani masking bit dari client dan menolak frame > `ZEVQIR_WS_MAX_FRAME` (1 MiB) dengan kode close `1009`.
+   - Edge case wajib: nama file pada `Content-Disposition` disanitasi (buang `../` dan path separator) agar aman dari path traversal.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/tls.h, src/tls_mbedtls.c, src/http_ws.c`.
+   - `Bagian 2/2: src/http_multipart.c, src/http_client.c, src/builtins_ws.c, Makefile, tests/test_ws_multipart.sh`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ bash tests/test_ws_multipart.sh
+   [OK] WebSocket echo roundtrip (masked client frame)
+   [OK] Multipart upload saved safely with sanitized filename
+   [OK] Oversized frame rejected with close code 1009
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_ws_multipart.sh
+   make clean && make WITH_TLS=1
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] WebSocket, SSE, dan multipart lolos ASan/UBSan dan Valgrind 0 leak.
+   - [ ] Build default tetap nol dependency eksternal (`WITH_TLS=0`).
+   - Commit: `feat(net): add WebSocket, SSE, multipart parser, and optional mbedTLS` | Tag: `v4.6.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.6.0` sesuai manifest file di `ROADMAP.md`. Jangan pernah menulis kriptografi TLS sendiri; gunakan `mbedTLS` di balik `WITH_TLS=1`.
+
+---
+
+### `v4.7.0`: Native FFI & Sistem Ekstensi Plugin `.zvk` (`.so`/`.dll`)
+
+1. **Identitas Versi:** `v4.7.0` | Fase 15 | `[Planned]` | Dependensi: `v4.6.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: membuka pintu ekosistem pihak ketiga agar developer bisa menulis ekstensi native C/Rust (`.so` di Linux, `.dll` di Windows) untuk menambah fitur ke Zevqir tanpa memodifikasi compiler inti.
+   - In Scope: header C ABI stabil `include/zevqir_ext_api.h` (`ZEVQIR_EXT_ABI_VERSION = 1`), loader dinamis (`dlopen`/`dlsym` POSIX, `LoadLibraryW`/`GetProcAddress` Win32), subcommand `zevqir ext install/list/remove`, contoh ekstensi `examples/ext_hello/`, verifikasi ABI version & izin eksplisit `--allow-ffi`.
+   - Out of Scope: sandbox OS penuh (seccomp/AppContainer) untuk kode native tidak tepercaya.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.7.0` | 10 |
+   | `include/zevqir_ext_api.h` | Baru | Kontrak C ABI berversi (`ZExtHostApi`, `zevqir_ext_init`) | 120 |
+   | `src/ext_loader.c` | Baru | Loader `.so`/`.dll`, cek versi ABI, registrasi fungsi ekstensi | 240 |
+   | `src/ext_cmd.c` | Baru | Perintah `zevqir ext install/list/remove` di `~/.zevqir/ext` | 190 |
+   | `src/cli_dispatch.c` | Ubah | Tambah `ext` & flag `--allow-ffi` | 230 |
+   | `examples/ext_hello/ext_hello.c` | Baru | Contoh plugin native 1 fungsi (`hello_native(name)`) | 45 |
+   | `tests/test_ext.sh` | Baru | Compile `.so`, tolak tanpa `--allow-ffi`, jalankan dengan `--allow-ffi`, uji ABI mismatch | 90 |
+   | `Makefile` | Ubah | Link `-ldl` di Linux | 150 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Keamanan default: pemuatan plugin `.so`/`.dll` **ditolak** kecuali user menyertakan `--allow-ffi` atau mengizinkannya di `zevqir.toml`.
+   - Plugin wajib mengekspor simbol `zevqir_ext_abi_version()` yang cocok dengan `ZEVQIR_EXT_ABI_VERSION`; jika tidak cocok, plugin langsung di-unload (`DIAG_IO`).
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/zevqir_ext_api.h, src/ext_loader.c, src/ext_cmd.c`.
+   - `Bagian 2/2: src/cli.c, examples/ext_hello/ext_hello.c, tests/test_ext.sh, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir run examples/use_ext.zvk
+   [ERR] [IO] native extension blocked (pass --allow-ffi to enable)
+   $ ./build/zevqir run --allow-ffi examples/use_ext.zvk
+   [OK] hello_native -> Halo dari C plugin!
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   bash tests/test_ext.sh
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Ekstensi ditolak tanpa `--allow-ffi`, berjalan dengan `--allow-ffi`.
+   - [ ] Mismatch ABI ditolak aman sebelum `zevqir_ext_init`.
+   - Commit: `feat(ext): add versioned C ABI native extension loader and ext CLI` | Tag: `v4.7.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.7.0` sesuai manifest file di `ROADMAP.md`. Pertahankan `--allow-ffi` sebagai opt-in eksplisit dan dukung `dlopen` + `LoadLibraryW`.
+
+---
+
+### `v4.8.0`: Standalone App Bundler (`zevqir build --bundle`)
+
+1. **Identitas Versi:** `v4.8.0` | Fase 15 | `[Planned]` | Dependensi: `v4.7.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: memungkinkan developer mempublikasikan aplikasi CLI, backend HTTP, maupun desktop `ZFrame` sebagai **1 file executable mandiri** (user akhir tidak perlu meng-install Zevqir!).
+   - In Scope: `zevqir build <entry.zvk> -o <app>` (compile ke `.zbc` -> append payload terindeks ke salinan stub runtime `zevqir` dengan magic trailer `"ZVBD"` + offset + CRC32), deteksi otomatis self-bundle saat executable dijalankan (`src/main.c`), opsi `--icon` (Windows) & `--gui` (subsystem `WINDOWS` tanpa console hitam di Win32!).
+   - Out of Scope: cross-compile Linux->Windows tanpa stub Windows yang tersedia, installer MSI otomatis per app.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.8.0` | 10 |
+   | `include/bundle.h` | Baru | Format trailer `"ZVBD"`, tabel aset tertanam, API `bundle_*` | 65 |
+   | `src/bundle.c` | Baru | Writer/reader payload `.zbc` + aset statis dari ekor binary sendiri | 260 |
+   | `src/main.c` | Ubah | Cek self-bundle sebelum `cli_parse_args()` | 160 |
+   | `src/cli_dispatch.c` | Ubah | Tambah subcommand `zevqir build <entry> -o <out> [--gui]` | 250 |
+   | `tests/test_bundle.sh` | Baru | Build standalone `hello_app`, pindahkan ke `/tmp`, jalankan tanpa source `.zvk` | 90 |
+   | `Makefile` | Ubah | Tambah `src/bundle.c` | 155 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Format trailer 24 byte di akhir executable: `uint64_t payload_offset`, `uint64_t payload_len`, `uint32_t crc32`, magic `"ZVBD"` (4B).
+   - Keamanan: verifikasi CRC32 dan batas `payload_offset < file_size` sebelum membaca bytecode; binary yang terpotong/korup gagal bersih dengan `DIAG_IO`.
+   - Pada Windows, `--gui` menargetkan stub `zevqir_gui_stub.exe` (`-mwindows`) sehingga aplikasi `ZFrame` tidak memunculkan jendela CMD hitam di belakangnya.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, include/bundle.h, src/bundle.c`.
+   - `Bagian 2/2: src/main.c, src/cli.c, tests/test_bundle.sh, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir build examples/hello.zvk -o /tmp/hello_standalone
+   [OK] Bundled /tmp/hello_standalone (bytecode + runtime)
+   $ /tmp/hello_standalone
+   Halo, Akmal Raditya Wijaya
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test
+   bash tests/test_bundle.sh
+   make windows
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Binary hasil bundle berjalan di direktori terpisah tanpa source `.zvk` maupun binary `zevqir`.
+   - [ ] Trailer korup (CRC mismatch) ditolak rapi.
+   - Commit: `feat(build): add standalone executable bundler with ZVBD trailer` | Tag: `v4.8.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.8.0` sesuai manifest file di `ROADMAP.md`. Pastikan CRC32 trailer dan bounds check diverifikasi sebelum memuat bytecode.
+
+---
+
+### `v4.9.0`: Optimasi Bytecode VM, Profiler (`zevqir profile`), `fmt --check` & `fix`
+
+1. **Identitas Versi:** `v4.9.0` | Fase 15 | `[Planned]` | Dependensi: `v4.8.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: meningkatkan kecepatan eksekusi runtime VM, memudahkan pencarian bottleneck program `.zvk`, dan mengaudit seluruh permukaan keamanan baru (`ZFrame`, WS/TLS, FFI, bundler) sebelum `v5.0.0`.
+   - In Scope: pass optimasi bytecode (constant folding, dead-branch elimination pada kondisi konstan, peephole `OP_POP` ganda), `zevqir profile <file.zvk>` (waktu & hit count per fungsi), `zevqir fmt --check` (untuk CI), `zevqir fix` (autofix aman lint sederhana seperti prefix `_` untuk unused var), corpus keamanan negatif v5.
+   - Out of Scope: JIT native machine code, perubahan breaking sintaks.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `4.9.0` | 10 |
+   | `src/bc_opt.c` | Baru | Constant folding, dead branch konstan, peephole optimizer `.zbc` | 240 |
+   | `src/profiler.c` | Baru | Pencatat waktu inklusif/eksklusif per fungsi, laporan tabel ASCII | 180 |
+   | `src/fix.c` | Baru | Autofix terbatas & deterministik (`fmt` + suppress `_unused`) | 200 |
+   | `src/cli_dispatch.c` | Ubah | Tambah `profile`, `fmt --check`, `fix` | 275 |
+   | `tests/test_security_v5.sh` | Baru | Negative corpus untuk `.zbc`, `ZVBD`, WS, multipart, FFI, `ZFrame` | 140 |
+   | `tests/bench_v5.sh` | Baru | Benchmark nyata sebelum/sesudah `bc_opt.c` di WSL2 | 80 |
+   | `Makefile` | Ubah | Daftarkan `src/bc_opt.c`, `src/profiler.c`, `src/fix.c` | 160 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - `bc_opt.c` tidak boleh mengubah semantik pembagian nol atau overflow `int64_t` (ekspresi berpotensi error tidak di-fold diam-diam).
+   - `zevqir fmt --check` mengembalikan exit code `0` bila sudah rapi dan `1` bila butuh format ulang.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - `Bagian 1/2: include/version.h, src/bc_opt.c, src/profiler.c, src/fix.c`.
+   - `Bagian 2/2: src/cli.c, tests/test_security_v5.sh, tests/bench_v5.sh, Makefile`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir fmt --check examples/hello.zvk
+   [OK] formatting clean
+   $ bash tests/test_security_v5.sh
+   [OK] v5 security corpus: 0 crashes, 0 sanitizer errors
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/test_vm_parity.sh && bash tests/test_security_v5.sh
+   bash tests/bench_v5.sh
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] Optimasi VM menjaga parity 100% dengan evaluator tree-walk (termasuk `1/0` tetap error runtime).
+   - [ ] Seluruh corpus keamanan v5 lolos ASan/UBSan & Valgrind 0 leak.
+   - Commit: `perf(vm,tooling): add bytecode optimizer, profiler, fmt --check, and fix` | Tag: `v4.9.0`.
+9. **Handoff Prompt:**
+   > Implementasikan Zevqir `v4.9.0` sesuai manifest file di `ROADMAP.md`. Pastikan `bc_opt.c` tidak pernah menyembunyikan pembagian nol atau overflow runtime.
+
+---
+
+### `v5.0.0`: Rilis Ekosistem Lengkap Zevqir (`Core + .zbc + Backend + ZFrame + Extensions + Bundler`)
+
+1. **Identitas Versi:** `v5.0.0` | Fase 15 | `[Planned]` | Dependensi: `v4.9.0`.
+2. **Tujuan & Batas Scope:**
+   - Tujuan: mengunci rilis mayor **Zevqir `v5.0.0`** sebagai platform bahasa pemrograman serba guna (CLI/REPL, Backend HTTP/WS/TLS/SQLite, Desktop GUI `ZFrame`, Native FFI Extensions, DAP Debugger, Standalone App Bundler, serta Ekstensi Zed/VS Code/Neovim/Web Playground).
+   - In Scope: sinkronisasi total semua dokumen (`README.md`, `CHANGELOG.md`, `docs/LANGUAGE_SPEC.md`, `docs/ZFRAME_GUIDE.md`, `docs/SECURITY.md`, `docs/EXTENSIONS_GUIDE.md`), verifikasi rilis penuh CI Windows + Linux + WASM, dan penutupan semua status `[Planned]` menjadi `[Done]`.
+   - Out of Scope: perubahan fitur baru di luar yang sudah teruji pada `v4.9.0`.
+3. **Manifest File & Anggaran LOC:**
+
+   | Path File | Status | Tanggung Jawab Tunggal | Estimasi LOC |
+   | :--- | :--- | :--- | :--- |
+   | `include/version.h` | Ubah | Bump ke `5.0.0` | 10 |
+   | `docs/LANGUAGE_SPEC.md` | Ubah | Spesifikasi penuh `v5.0.0` | 295 |
+   | `docs/EXTENSIONS_GUIDE.md` | Baru | Panduan ekosistem ekstensi (Zed, VS Code, Neovim, Playground, Native FFI) | 220 |
+   | `docs/SECURITY.md` | Ubah | Threat model & checklist akhir v5 (FFI opt-in, TLS, WS, `ZVBD`, GUI) | 200 |
+   | `README.md` | Ubah | Landing doc ringkas lengkap untuk CLI, Backend, `ZFrame`, Installer, & Playground | 220 |
+   | `CHANGELOG.md` | Ubah | Rekap rilis lengkap `v4.1.0` sampai `v5.0.0` | 140 |
+   | `tests/run_all_v5.sh` | Baru | Orkestrasi seluruh suite unit, E2E, parity, LSP, DAP, GUI, thread, bundle, security | 120 |
+   | `.github/workflows/release.yml` | Ubah | Job Linux + Windows installer + WASM playground + `.vsix` + `SHA256SUMS.txt` | 175 |
+
+4. **Spesifikasi Teknis Mendalam:**
+   - Seluruh angka benchmark, ukuran binary, dan hasil uji wajib disalin dari eksekusi nyata di mesin/CI.
+   - Nol bug regresi dari `v0.1.0` sampai `v4.9.0`.
+5. **Deliverable Kode Lengkap (Anti-Truncate Checklist):**
+   - Seluruh 8 file manifest lengkap dan terverifikasi; tidak ada kode eksperimen baru di tag `v5.0.0`.
+6. **Contoh Program `.zvk` & Transkrip Terminal Eksak:**
+   ```text
+   $ ./build/zevqir --version
+   Zevqir v5.0.0
+   $ bash tests/run_all_v5.sh
+   [OK] ALL V5 RELEASE SUITES PASSED (0 crashes, 0 leaks, 0 sanitizer errors)
+   ```
+7. **Perintah Build, Pengujian & Verifikasi:**
+   ```bash
+   cd ~/my-lang && make clean && make && make test && make e2e
+   bash tests/run_all_v5.sh
+   make gui && make windows && make wasm
+   ```
+8. **Definition of Done (DoD) & Git Hygiene:**
+   - [ ] `bash tests/run_all_v5.sh` lulus penuh di Linux & sanitizer (ASan/UBSan/TSan/Valgrind).
+   - [ ] Artifact GitHub Releases `v5.0.0` lengkap: `zevqir-5.0.0-setup.exe`, `zevqir-5.0.0-linux-x86_64.tar.gz`, `zevqir-vscode-5.0.0.vsix`, `zevqir-playground-5.0.0.tar.gz`, dan `SHA256SUMS.txt`.
+   - [ ] Semua dokumentasi sinkron dengan `Zevqir v5.0.0`.
+   - Commit: `release: Zevqir v5.0.0 complete runtime, ZFrame GUI, and extension ecosystem` | Tag: `v5.0.0`.
+9. **Handoff Prompt:**
+   > Finalisasi rilis `v5.0.0` sesuai manifest file di `ROADMAP.md`. Sinkronkan seluruh dokumentasi dan jalankan `tests/run_all_v5.sh` tanpa mengarang hasil uji.
