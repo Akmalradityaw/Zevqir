@@ -22,24 +22,25 @@ make valgrind
 ./build/zevqir
 ./build/zevqir repl
 
-# Tooling & inspeksi
+# Tooling, linter, package manager, docs & bytecode
 ./build/zevqir --dump-tokens examples/hello.zvk
 ./build/zevqir --dump-ast examples/hello.zvk
-./build/zevqir check examples/hello.zvk
+./build/zevqir check examples/hello.zvk --json
 ./build/zevqir test tests/sample_suite.zvk
 ./build/zevqir fmt examples/hello.zvk
+./build/zevqir compile examples/hello.zvk -o build/hello.zbc
+./build/zevqir run build/hello.zbc
+./build/zevqir doc examples/api.zvk -o docs/API_EXAMPLE.md
+./build/zevqir init my_app
 
-# Bytecode VM (subset ekspresi & print/println)
-./build/zevqir run examples/expr.zvk --vm
-
-# Server HTTP dengan handler fungsi .zvk
+# Server HTTP non-blocking (epoll Linux / WSAPoll Windows) + middleware
 ./build/zevqir run examples/api.zvk
 ./build/zevqir run examples/api.zvk --debug
 ```
 
 ## Dokumentasi
 
-- [ROADMAP.md](ROADMAP.md) — spesifikasi desain dan rencana versi `v0.1.0` sampai `v2.0.0`.
+- [ROADMAP.md](ROADMAP.md) — spesifikasi desain dan rencana versi `v0.1.0` sampai `v5.0.0`.
 - [docs/LANGUAGE_SPEC.md](docs/LANGUAGE_SPEC.md) — grammar EBNF, tipe, built-in, dan exit code.
 - [docs/SECURITY.md](docs/SECURITY.md) — batas resource dan catatan keamanan HTTP/parser.
 - [CHANGELOG.md](CHANGELOG.md) — riwayat perubahan.
