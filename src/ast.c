@@ -172,6 +172,7 @@ void ast_free(AstNode *node) {
             ast_free(node->as.try_s.finally_b);
             break;
         case AST_FN_DECL:
+        case AST_FN_EXPR:
             free(node->as.fn_decl.name);
             free_params(node->as.fn_decl.params, node->as.fn_decl.pcount);
             free(node->as.fn_decl.ret_type);
@@ -326,6 +327,10 @@ static void dump_node(FILE *out, const AstNode *n, int d) {
             break;
         case AST_FN_DECL:
             fprintf(out, "FnDecl(%s)\n", n->as.fn_decl.name);
+            dump_node(out, n->as.fn_decl.body, d + 1);
+            break;
+        case AST_FN_EXPR:
+            fprintf(out, "FnExpr\n");
             dump_node(out, n->as.fn_decl.body, d + 1);
             break;
         case AST_STRUCT_DECL:

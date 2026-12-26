@@ -17,12 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct {
-    char *uri;
-    char *text;
-} LspDoc;
-
-static void lsp_send_raw(const char *json) {
+void lsp_send_raw(const char *json) {
     size_t n = strlen(json);
     fprintf(stdout, "Content-Length: %zu\r\n\r\n%s", n, json);
     fflush(stdout);
@@ -71,7 +66,7 @@ static void lsp_publish_diag(const char *uri, const Diagnostic *err) {
     lsp_send_raw(out);
 }
 
-static int word_at_pos(const char *text, int line0, int col0, char *out, size_t out_sz) {
+int lsp_word_at_pos(const char *text, int line0, int col0, char *out, size_t out_sz) {
     if (!text || out_sz == 0) return 0;
     const char *p = text;
     for (int l = 0; l < line0 && *p; ) { if (*p++ == '\n') l++; }
@@ -192,7 +187,7 @@ static void lsp_send_hover_or_def(const ZValue *id_val, const LspDoc *doc, const
 
     char word[128], detail[256], out[1024];
     int dl = 0, dc = 0;
-    if (doc->text && word_at_pos(doc->text, line0, col0, word, sizeof(word)) &&
+    if (doc->text && lsp_word_at_pos(doc->text, line0, col0, word, sizeof(word)) &&
         find_decl_pos(doc->text, word, &dl, &dc, detail, sizeof(detail))) {
         if (is_def) {
             char *uesc = NULL;
@@ -257,11 +252,14 @@ int lsp_run(void) {
 
         if (strcmp(method, "initialize") == 0 && has_id) {
             char *idj = NULL; json_stringify(&id_val, &idj, NULL, &perr);
-            char res[512];
+            char res[1024];
             snprintf(res, sizeof(res),
                      "{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"capabilities\":{"
                      "\"textDocumentSync\":1,\"completionProvider\":{\"triggerCharacters\":[\".\"]},"
-                     "\"hoverProvider\":true,\"definitionProvider\":true}}}",
+                     "\"hoverProvider\":true,\"definitionProvider\":true,"
+                     "\"documentSymbolProvider\":true,\"documentFormattingProvider\":true,"
+                     "\"renameProvider\":true,"
+                     "\"semanticTokensProvider\":{\"legend\":{\"tokenTypes\":[\"keyword\",\"string\",\"number\"],\"tokenModifiers\":[]},\"full\":true}}}}",
                      idj ? idj : "null");
             free(idj);
             lsp_send_raw(res);
@@ -293,6 +291,14 @@ int lsp_run(void) {
             lsp_send_hover_or_def(&id_val, &doc, params, 0);
         } else if (strcmp(method, "textDocument/definition") == 0 && has_id) {
             lsp_send_hover_or_def(&id_val, &doc, params, 1);
+        } else if (strcmp(method, "textDocument/documentSymbol") == 0 && has_id) {
+            lsp_send_doc_symbols(&id_val, &doc);
+        } else if (strcmp(method, "textDocument/formatting") == 0 && has_id) {
+            lsp_send_formatting(&id_val, &doc);
+        } else if (strcmp(method, "textDocument/rename") == 0 && has_id) {
+            lsp_send_rename(&id_val, &doc, params);
+        } else if (strcmp(method, "textDocument/semanticTokens/full") == 0 && has_id) {
+            lsp_send_semantic_tokens(&id_val, &doc);
         } else if (strcmp(method, "shutdown") == 0 && has_id) {
             shutdown_req = 1;
             char *idj = NULL; json_stringify(&id_val, &idj, NULL, &perr);

@@ -2,7 +2,7 @@
   "name": "zevqir-lang",
   "displayName": "Zevqir (.zvk)",
   "description": "Language support, syntax highlighting, snippets, and file icon for Zevqir (.zvk)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "zevqir",
   "engines": {
     "vscode": "^1.85.0"
@@ -21,6 +21,10 @@
           "light": "./icons/zevqir.svg",
           "dark": "./icons/zevqir.svg"
         }
+      },
+      {
+        "id": "toml",
+        "filenames": ["zevqir.toml"]
       }
     ],
     "grammars": [

@@ -232,10 +232,6 @@ int eval_stmt(EvalContext *ctx, const AstNode *node, Diagnostic *err) {
                     value_free(&saved_pe);
                 }
             }
-            if (ctx->ctrl == CTRL_THROW && err && err->kind == DIAG_NONE) {
-                eval_to_diag(ctx, err);
-                return -1;
-            }
             return rc;
         }
         case AST_FN_DECL:

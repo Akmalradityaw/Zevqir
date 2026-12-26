@@ -1,6 +1,6 @@
 // Contoh REST API dengan handler .zvk asli (Fase 8)
 fn health(req) -> map {
-  return {"ok": true, "engine": "Zevqir", "version": "2.0.1"};
+  return {"ok": true, "engine": "Zevqir", "version": "3.0.0"};
 }
 
 fn get_user(req) -> map {

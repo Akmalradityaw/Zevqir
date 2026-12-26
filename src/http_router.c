@@ -151,7 +151,10 @@ void http_server_reset(HttpServerState *srv) {
         free(srv->routes[i].handler_name);
     }
     free(srv->routes);
-    free(srv->before_mw);
-    free(srv->after_mw);
+    for (size_t i = 0; i < srv->before_count; i++) free(srv->before_mws[i]);
+    free(srv->before_mws);
+    for (size_t i = 0; i < srv->after_count; i++) free(srv->after_mws[i]);
+    free(srv->after_mws);
+    free(srv->cors_origin);
     memset(srv, 0, sizeof(*srv));
 }

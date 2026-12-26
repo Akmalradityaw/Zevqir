@@ -90,6 +90,8 @@ int eval_block(EvalContext *ctx, const AstList *stmts, Env *scope_env, Diagnosti
 int eval_call_fn(EvalContext *ctx, const AstNode *decl, ZInstance *self_inst,
                  const ZValue *args, size_t argc, ZValue *out, Diagnostic *err,
                  int call_line, int call_col);
+int eval_call_closure(EvalContext *ctx, ZClosure *cl, const ZValue *args, size_t argc,
+                      ZValue *out, Diagnostic *err, int call_line, int call_col);
 int eval_call_by_name(EvalContext *ctx, const char *name, const ZValue *args, size_t argc,
                       ZValue *out, Diagnostic *err, int line, int col);
 int eval_import(EvalContext *ctx, const char *rel_path, int line, int col, Diagnostic *err);

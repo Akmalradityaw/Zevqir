@@ -1,5 +1,6 @@
 #include "value.h"
 #include "array.h"
+#include "closure.h"
 #include "map.h"
 #include "struct_val.h"
 
@@ -17,6 +18,7 @@ ZValue value_void(void) { ZValue x = {0}; x.kind = TYPE_VOID; return x; }
 ZValue value_array(ZArray *arr) { ZValue x = {0}; x.kind = TYPE_ARRAY; x.as.arr = arr; return x; }
 ZValue value_map(ZMap *map) { ZValue x = {0}; x.kind = TYPE_MAP; x.as.map = map; return x; }
 ZValue value_instance(ZInstance *inst) { ZValue x = {0}; x.kind = TYPE_STRUCT; x.as.inst = inst; return x; }
+ZValue value_func(ZClosure *cl) { ZValue x = {0}; x.kind = TYPE_FUNC; x.as.func = cl; return x; }
 
 ZValue value_string(const char *s, size_t len) {
     ZValue x = {0};
@@ -44,6 +46,7 @@ ZValue value_clone(const ZValue *v) {
         case TYPE_ARRAY: return value_array(array_clone(v->as.arr));
         case TYPE_MAP: return value_map(map_clone(v->as.map));
         case TYPE_STRUCT: return value_instance(instance_clone(v->as.inst));
+        case TYPE_FUNC: return value_func(zclosure_retain(v->as.func));
         default: return *v;
     }
 }
@@ -62,6 +65,9 @@ void value_free(ZValue *v) {
             break;
         case TYPE_STRUCT:
             instance_free(v->as.inst);
+            break;
+        case TYPE_FUNC:
+            zclosure_release(v->as.func);
             break;
         default:
             break;
@@ -166,6 +172,9 @@ static void fmt_rec(const ZValue *v, char **buf, size_t *len, size_t *cap, int d
                 sb_append(buf, len, cap, v->as.inst->struct_name, strlen(v->as.inst->struct_name));
                 sb_append(buf, len, cap, "{...}", 5);
             }
+            break;
+        case TYPE_FUNC:
+            sb_append(buf, len, cap, "<func>", 6);
             break;
         default:
             sb_append(buf, len, cap, "<value>", 7);

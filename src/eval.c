@@ -1,6 +1,7 @@
 #include "eval.h"
 #include "array.h"
 #include "cast.h"
+#include "closure.h"
 #include "map.h"
 
 #include <stdlib.h>
@@ -106,7 +107,7 @@ static int eval_assign(EvalContext *ctx, const AstNode *node, ZValue *out, Diagn
             EnvEntry *e = env_lookup(ctx->env, tgt->as.str_val);
             if (!e) { value_free(&rhs); diag_set(err, DIAG_RUNTIME, ctx->current_file, tgt->line, tgt->col, "undefined variable '%s'", tgt->as.str_val); return -1; }
             ZValue res = value_null();
-            if (eval_binary(node, bin_op, &e->val, &rhs, &res, err, ctx->current_file) != 0) { value_free(&rhs); return -1; }
+            if (eval_binary(node, bin_op, env_entry_ptr(e), &rhs, &res, err, ctx->current_file) != 0) { value_free(&rhs); return -1; }
             value_free(&rhs);
             rhs = res;
         }
@@ -124,10 +125,11 @@ static int eval_assign(EvalContext *ctx, const AstNode *node, ZValue *out, Diagn
         int rc = -1;
         if (tgt->as.index.object->kind == AST_IDENT) {
             EnvEntry *e = env_lookup(ctx->env, tgt->as.index.object->as.str_val);
-            if (e && e->val.kind == TYPE_ARRAY && idx.kind == TYPE_INT) {
-                rc = array_set(e->val.as.arr, idx.as.int_val, value_clone(&rhs), err, ctx->current_file, tgt->line, tgt->col);
-            } else if (e && e->val.kind == TYPE_MAP && idx.kind == TYPE_STRING && idx.as.str) {
-                rc = map_set(e->val.as.map, idx.as.str->data, value_clone(&rhs));
+            ZValue *ep = e ? env_entry_ptr(e) : NULL;
+            if (ep && ep->kind == TYPE_ARRAY && idx.kind == TYPE_INT) {
+                rc = array_set(ep->as.arr, idx.as.int_val, value_clone(&rhs), err, ctx->current_file, tgt->line, tgt->col);
+            } else if (ep && ep->kind == TYPE_MAP && idx.kind == TYPE_STRING && idx.as.str) {
+                rc = map_set(ep->as.map, idx.as.str->data, value_clone(&rhs));
             } else {
                 diag_set(err, DIAG_TYPE, ctx->current_file, tgt->line, tgt->col, "invalid index assignment");
             }
@@ -141,14 +143,15 @@ static int eval_assign(EvalContext *ctx, const AstNode *node, ZValue *out, Diagn
     }
     if (tgt->kind == AST_MEMBER && tgt->as.member.object->kind == AST_IDENT) {
         EnvEntry *e = env_lookup(ctx->env, tgt->as.member.object->as.str_val);
-        if (!e || e->val.kind != TYPE_STRUCT || !e->val.as.inst) {
+        ZValue *ep = e ? env_entry_ptr(e) : NULL;
+        if (!ep || ep->kind != TYPE_STRUCT || !ep->as.inst) {
             value_free(&rhs);
             diag_set(err, DIAG_TYPE, ctx->current_file, tgt->line, tgt->col, "member assignment requires struct instance");
             return -1;
         }
         if (bin_op != TOKEN_EOF) {
             ZValue cur = value_null(), res = value_null();
-            if (map_get_checked(e->val.as.inst->fields, tgt->as.member.field, &cur, err, ctx->current_file, tgt->line, tgt->col) != 0) {
+            if (map_get_checked(ep->as.inst->fields, tgt->as.member.field, &cur, err, ctx->current_file, tgt->line, tgt->col) != 0) {
                 value_free(&rhs); return -1;
             }
             if (eval_binary(node, bin_op, &cur, &rhs, &res, err, ctx->current_file) != 0) {
@@ -156,7 +159,7 @@ static int eval_assign(EvalContext *ctx, const AstNode *node, ZValue *out, Diagn
             }
             value_free(&cur); value_free(&rhs); rhs = res;
         }
-        map_set(e->val.as.inst->fields, tgt->as.member.field, value_clone(&rhs));
+        map_set(ep->as.inst->fields, tgt->as.member.field, value_clone(&rhs));
         *out = rhs;
         return 0;
     }
@@ -179,7 +182,19 @@ int eval_expr(EvalContext *ctx, const AstNode *node, ZValue *out, Diagnostic *er
         case AST_IDENT: {
             EnvEntry *e = env_lookup(ctx->env, node->as.str_val);
             if (!e) { diag_set(err, DIAG_RUNTIME, ctx->current_file, node->line, node->col, "undefined variable '%s'", node->as.str_val); return -1; }
-            *out = value_clone(&e->val);
+            *out = value_clone(env_entry_ptr(e));
+            return 0;
+        }
+        case AST_FN_EXPR: {
+            ZClosure *cl = zclosure_new_ast(node);
+            if (!cl) return -1;
+            for (Env *sc = ctx->env; sc && sc != &ctx->root_env; sc = sc->parent) {
+                for (size_t i = 0; i < sc->count; i++) {
+                    ZCell *cell = env_entry_promote(&sc->items[i]);
+                    if (cell) zclosure_add_cap(cl, sc->items[i].name, sc->items[i].declared_type, sc->items[i].is_const, cell);
+                }
+            }
+            *out = value_func(cl);
             return 0;
         }
         case AST_UNARY: {
@@ -322,18 +337,19 @@ int eval_expr(EvalContext *ctx, const AstNode *node, ZValue *out, Diagnostic *er
                  strcmp(callee->as.str_val, "remove") == 0)) {
                 EnvEntry *target = env_lookup(ctx->env, node->as.call.args.items[0]->as.str_val);
                 if (target) {
+                    ZValue *tp = env_entry_ptr(target);
                     const char *fn = callee->as.str_val;
-                    if (strcmp(fn, "push") == 0 && argc == 2 && target->val.kind == TYPE_ARRAY) {
+                    if (strcmp(fn, "push") == 0 && argc == 2 && tp->kind == TYPE_ARRAY) {
                         ZValue v = value_null();
                         if (eval_expr(ctx, node->as.call.args.items[1], &v, err) != 0) return -1;
-                        array_push(target->val.as.arr, v);
-                        *out = value_int((int64_t)target->val.as.arr->len);
+                        array_push(tp->as.arr, v);
+                        *out = value_int((int64_t)tp->as.arr->len);
                         return 0;
                     }
-                    if (strcmp(fn, "pop") == 0 && argc == 1 && target->val.kind == TYPE_ARRAY) {
-                        return array_pop(target->val.as.arr, out, err, ctx->current_file, node->line, node->col);
+                    if (strcmp(fn, "pop") == 0 && argc == 1 && tp->kind == TYPE_ARRAY) {
+                        return array_pop(tp->as.arr, out, err, ctx->current_file, node->line, node->col);
                     }
-                    if (strcmp(fn, "remove") == 0 && argc == 2 && target->val.kind == TYPE_MAP) {
+                    if (strcmp(fn, "remove") == 0 && argc == 2 && tp->kind == TYPE_MAP) {
                         ZValue k = value_null();
                         if (eval_expr(ctx, node->as.call.args.items[1], &k, err) != 0) return -1;
                         if (k.kind != TYPE_STRING || !k.as.str) {
@@ -341,7 +357,7 @@ int eval_expr(EvalContext *ctx, const AstNode *node, ZValue *out, Diagnostic *er
                             diag_set(err, DIAG_TYPE, ctx->current_file, node->line, node->col, "remove expects string key");
                             return -1;
                         }
-                        *out = value_bool(map_remove(target->val.as.map, k.as.str->data));
+                        *out = value_bool(map_remove(tp->as.map, k.as.str->data));
                         value_free(&k);
                         return 0;
                     }
@@ -357,19 +373,31 @@ int eval_expr(EvalContext *ctx, const AstNode *node, ZValue *out, Diagnostic *er
             }
             int rc = -1;
             if (callee->kind == AST_IDENT) {
-                rc = eval_call_by_name(ctx, callee->as.str_val, args, argc, out, err, node->line, node->col);
+                EnvEntry *ve = env_lookup(ctx->env, callee->as.str_val);
+                if (ve && env_entry_ptr(ve)->kind == TYPE_FUNC && env_entry_ptr(ve)->as.func) {
+                    rc = eval_call_closure(ctx, env_entry_ptr(ve)->as.func, args, argc, out, err, node->line, node->col);
+                } else {
+                    rc = eval_call_by_name(ctx, callee->as.str_val, args, argc, out, err, node->line, node->col);
+                }
             } else if (callee->kind == AST_MEMBER && callee->as.member.object->kind == AST_IDENT) {
                 EnvEntry *e = env_lookup(ctx->env, callee->as.member.object->as.str_val);
-                if (e && e->val.kind == TYPE_STRUCT && e->val.as.inst) {
-                    const ZStructDef *def = struct_table_lookup(&ctx->structs, e->val.as.inst->struct_name);
+                ZValue *ep = e ? env_entry_ptr(e) : NULL;
+                if (ep && ep->kind == TYPE_STRUCT && ep->as.inst) {
+                    const ZStructDef *def = struct_table_lookup(&ctx->structs, ep->as.inst->struct_name);
                     const AstNode *m = struct_find_method(def, callee->as.member.field);
-                    if (m) rc = eval_call_fn(ctx, m, e->val.as.inst, args, argc, out, err, node->line, node->col);
+                    if (m) rc = eval_call_fn(ctx, m, ep->as.inst, args, argc, out, err, node->line, node->col);
                     else diag_set(err, DIAG_RUNTIME, ctx->current_file, node->line, node->col, "unknown method '%s'", callee->as.member.field);
                 } else {
                     diag_set(err, DIAG_TYPE, ctx->current_file, node->line, node->col, "method call requires struct instance");
                 }
             } else {
-                diag_set(err, DIAG_TYPE, ctx->current_file, node->line, node->col, "invalid call target");
+                ZValue cv = value_null();
+                if (eval_expr(ctx, callee, &cv, err) == 0 && cv.kind == TYPE_FUNC && cv.as.func) {
+                    rc = eval_call_closure(ctx, cv.as.func, args, argc, out, err, node->line, node->col);
+                } else {
+                    diag_set(err, DIAG_TYPE, ctx->current_file, node->line, node->col, "invalid call target");
+                }
+                value_free(&cv);
             }
             for (size_t i = 0; i < argc; i++) value_free(&args[i]);
             free(args);
