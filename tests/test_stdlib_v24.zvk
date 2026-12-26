@@ -1,0 +1,30 @@
+fn test_path_helpers() {
+  assert(path_join("a/", "/b.zvk") == "a/b.zvk", "join");
+  assert(path_dir("a/b/c.zvk") == "a/b", "dir");
+  assert(path_base("a/b/c.zvk") == "c.zvk", "base");
+  assert(path_ext("a/b/c.zvk") == ".zvk", "ext");
+  assert(len(os_platform()) > 0, "os_platform");
+}
+
+fn test_time_and_date() {
+  let now: int = time_now_ms();
+  assert(now > 1700000000000, "now ms");
+  assert(date_format(0, "%Y-%m-%d") == "1970-01-01", "epoch format");
+}
+
+fn test_fs_dir_cycle() {
+  let d = "/tmp/zevqir_v24_testdir";
+  fs_mkdir(d);
+  let f = path_join(d, "hello.txt");
+  fs_write(f, "hi");
+  let entries = fs_list(d);
+  assert(len(entries) >= 1, "list");
+  fs_remove(f);
+  fs_remove(d);
+}
+
+fn test_match_patterns() {
+  assert(str_match("app.zvk", "*.zvk"), "glob match");
+  assert(!str_match("app.txt", "*.zvk"), "glob reject");
+  assert(regex_match("abc123", "^\\w+\\d*$") || regex_match("abc123", "\\d\\d\\d"), "regex match");
+}
