@@ -1,18 +1,38 @@
+#ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L
+#else
+#define WIN32_LEAN_AND_MEAN
+/* Avoid winnt.h TokenType enum clashing with include/token.h */
+#define TokenType WinTokenType
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+#undef TokenType
+#endif
 #include "http.h"
 #include "json.h"
 #include "map.h"
 #include "version.h"
 
-#include <arpa/inet.h>
 #include <errno.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+typedef SOCKET z_sock_t;
+#define Z_INVALID_SOCK INVALID_SOCKET
+#define z_close_sock(s) closesocket(s)
+#else
+#include <arpa/inet.h>
 #include <sys/socket.h>
 #include <time.h>
 #include <unistd.h>
+typedef int z_sock_t;
+#define Z_INVALID_SOCK (-1)
+#define z_close_sock(s) close(s)
+#endif
 
 static volatile sig_atomic_t g_stop = 0;
 
@@ -22,6 +42,10 @@ static void handle_sig(int sig) {
 }
 
 static void install_signals(void) {
+#ifdef _WIN32
+    signal(SIGINT, handle_sig);
+    signal(SIGTERM, handle_sig);
+#else
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
     sa.sa_handler = handle_sig;
@@ -29,12 +53,18 @@ static void install_signals(void) {
     sigaction(SIGINT, &sa, NULL);
     sigaction(SIGTERM, &sa, NULL);
     signal(SIGPIPE, SIG_IGN);
+#endif
 }
 
-static void write_all(int fd, const char *buf, size_t len) {
+static void write_all(z_sock_t fd, const char *buf, size_t len) {
     size_t off = 0;
     while (off < len) {
+#ifdef _WIN32
+        int chunk = (len - off > 65536U) ? 65536 : (int)(len - off);
+        int n = send(fd, buf + off, chunk, 0);
+#else
         ssize_t n = write(fd, buf + off, len - off);
+#endif
         if (n <= 0) break;
         off += (size_t)n;
     }
@@ -55,7 +85,7 @@ static const char *status_reason(int code) {
     }
 }
 
-static void send_response(int fd, int status, const char *extra_hdr, const char *body, size_t body_len) {
+static void send_response(z_sock_t fd, int status, const char *extra_hdr, const char *body, size_t body_len) {
     char hdr[1024];
     int hl = snprintf(hdr, sizeof(hdr),
                       "HTTP/1.1 %d %s\r\n"
@@ -74,7 +104,7 @@ static void log_req(const char *method, const char *path, int status, double ms)
     fflush(stdout);
 }
 
-static char *read_full_http(int fd, size_t *out_len, int *out_err_status) {
+static char *read_full_http(z_sock_t fd, size_t *out_len, int *out_err_status) {
     *out_err_status = 0;
     size_t cap = 4096, len = 0;
     char *buf = malloc(cap);
@@ -91,7 +121,11 @@ static char *read_full_http(int fd, size_t *out_len, int *out_err_status) {
             if (!tmp) { free(buf); return NULL; }
             buf = tmp;
         }
+#ifdef _WIN32
+        int n = recv(fd, buf + len, (int)(cap - len - 1), 0);
+#else
         ssize_t n = read(fd, buf + len, cap - len - 1);
+#endif
         if (n <= 0) break;
         len += (size_t)n;
         buf[len] = '\0';
@@ -114,7 +148,7 @@ static char *read_full_http(int fd, size_t *out_len, int *out_err_status) {
     return buf;
 }
 
-static int send_value_response(int fd, const ZValue *res, int *out_status) {
+static int send_value_response(z_sock_t fd, const ZValue *res, int *out_status) {
     int status = 200;
     char extra[512] = {0};
     char *body = NULL;
@@ -152,8 +186,17 @@ static int send_value_response(int fd, const ZValue *res, int *out_status) {
     return 0;
 }
 
-static double elapsed_ms(struct timespec a, struct timespec b) {
-    return (double)(b.tv_sec - a.tv_sec) * 1000.0 + (double)(b.tv_nsec - a.tv_nsec) / 1e6;
+static double now_ms(void) {
+#ifdef _WIN32
+    LARGE_INTEGER freq, counter;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&counter);
+    return (double)counter.QuadPart * 1000.0 / (double)freq.QuadPart;
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+#endif
 }
 
 int http_serve_run(EvalContext *ctx, HttpServerState *srv, int port, Diagnostic *err) {
@@ -161,18 +204,37 @@ int http_serve_run(EvalContext *ctx, HttpServerState *srv, int port, Diagnostic 
         diag_set(err, DIAG_RUNTIME, ctx->current_file, 0, 0, "invalid port %d", port);
         return -1;
     }
-    int fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (fd < 0) { diag_set(err, DIAG_IO, ctx->current_file, 0, 0, "socket failed"); return -1; }
+#ifdef _WIN32
+    WSADATA wsa;
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
+        diag_set(err, DIAG_IO, ctx->current_file, 0, 0, "WSAStartup failed");
+        return -1;
+    }
+#endif
+    z_sock_t fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd == Z_INVALID_SOCK) {
+        diag_set(err, DIAG_IO, ctx->current_file, 0, 0, "socket failed");
+#ifdef _WIN32
+        WSACleanup();
+#endif
+        return -1;
+    }
     int opt = 1;
-    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (const char *)&opt, (int)sizeof(opt));
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = INADDR_ANY;
     addr.sin_port = htons((uint16_t)port);
-    if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0 || listen(fd, 32) < 0) {
+    if (bind(fd, (struct sockaddr *)&addr, (int)sizeof(addr)) < 0 || listen(fd, 32) < 0) {
+#ifdef _WIN32
+        diag_set(err, DIAG_IO, ctx->current_file, 0, 0, "bind/listen failed: wsa %d", WSAGetLastError());
+        z_close_sock(fd);
+        WSACleanup();
+#else
         diag_set(err, DIAG_IO, ctx->current_file, 0, 0, "bind/listen failed: %s", strerror(errno));
-        close(fd);
+        z_close_sock(fd);
+#endif
         return -1;
     }
     g_stop = 0;
@@ -182,13 +244,16 @@ int http_serve_run(EvalContext *ctx, HttpServerState *srv, int port, Diagnostic 
     fflush(stdout);
 
     while (!g_stop) {
-        int client = accept(fd, NULL, NULL);
-        if (client < 0) {
+        z_sock_t client = accept(fd, NULL, NULL);
+        if (client == Z_INVALID_SOCK) {
+#ifdef _WIN32
+            if (g_stop || WSAGetLastError() == WSAEINTR) break;
+#else
             if (g_stop || errno == EINTR) break;
+#endif
             continue;
         }
-        struct timespec t0, t1;
-        clock_gettime(CLOCK_MONOTONIC, &t0);
+        double t0 = now_ms();
         size_t raw_len = 0;
         int err_status = 0;
         char *raw = read_full_http(client, &raw_len, &err_status);
@@ -196,7 +261,7 @@ int http_serve_run(EvalContext *ctx, HttpServerState *srv, int port, Diagnostic 
             int st = err_status ? err_status : 400;
             const char *msg = (st == 413) ? "{\"ok\":false,\"error\":\"payload too large\"}" : "{\"ok\":false,\"error\":\"bad request\"}";
             send_response(client, st, "", msg, strlen(msg));
-            close(client);
+            z_close_sock(client);
             continue;
         }
         HttpRequest req;
@@ -205,7 +270,7 @@ int http_serve_run(EvalContext *ctx, HttpServerState *srv, int port, Diagnostic 
         if (pr != 0) {
             const char *msg = "{\"ok\":false,\"error\":\"bad request\"}";
             send_response(client, 400, "", msg, strlen(msg));
-            close(client);
+            z_close_sock(client);
             continue;
         }
         int status = 404;
@@ -297,12 +362,15 @@ int http_serve_run(EvalContext *ctx, HttpServerState *srv, int port, Diagnostic 
             map_free(params);
             map_free(query);
         }
-        clock_gettime(CLOCK_MONOTONIC, &t1);
-        log_req(req.method, req.path, status, elapsed_ms(t0, t1));
+        double t1 = now_ms();
+        log_req(req.method, req.path, status, t1 - t0);
         http_request_free(&req);
-        close(client);
+        z_close_sock(client);
     }
-    close(fd);
+    z_close_sock(fd);
+#ifdef _WIN32
+    WSACleanup();
+#endif
     printf("[OK] Shutdown signal received, closing server cleanly.\n");
     fflush(stdout);
     return 0;

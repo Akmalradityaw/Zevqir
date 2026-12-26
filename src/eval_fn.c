@@ -4,7 +4,12 @@
 #include "map.h"
 #include "parser.h"
 
+#ifdef _WIN32
+#define Z_PATH_MAX _MAX_PATH
+#else
 #include <limits.h>
+#define Z_PATH_MAX PATH_MAX
+#endif
 #include <stdlib.h>
 #include <string.h>
 
@@ -158,6 +163,10 @@ int eval_call_by_name(EvalContext *ctx, const char *name, const ZValue *args, si
 
 static char *dirname_dup(const char *path) {
     const char *slash = strrchr(path, '/');
+#ifdef _WIN32
+    const char *bslash = strrchr(path, '\\');
+    if (bslash && (!slash || bslash > slash)) slash = bslash;
+#endif
     if (!slash) return dup_cstr(".");
     size_t n = (size_t)(slash - path);
     if (n == 0) return dup_cstr("/");
@@ -168,13 +177,22 @@ static char *dirname_dup(const char *path) {
     return c;
 }
 
+static int is_abs_path(const char *p) {
+    if (p[0] == '/') return 1;
+#ifdef _WIN32
+    if (p[0] == '\\') return 1;
+    if (((p[0] >= 'A' && p[0] <= 'Z') || (p[0] >= 'a' && p[0] <= 'z')) && p[1] == ':') return 1;
+#endif
+    return 0;
+}
+
 int eval_import(EvalContext *ctx, const char *rel_path, int line, int col, Diagnostic *err) {
     if (!rel_path || rel_path[0] == '\0') {
         diag_set(err, DIAG_IO, ctx->current_file, line, col, "empty import path");
         return -1;
     }
     char *joined = NULL;
-    if (rel_path[0] == '/') {
+    if (is_abs_path(rel_path)) {
         joined = dup_cstr(rel_path);
     } else {
         char *dir = dirname_dup(ctx->current_file ? ctx->current_file : ".");
@@ -185,8 +203,12 @@ int eval_import(EvalContext *ctx, const char *rel_path, int line, int col, Diagn
         snprintf(joined, n, "%s/%s", dir, rel_path);
         free(dir);
     }
-    char resolved[PATH_MAX];
+    char resolved[Z_PATH_MAX];
+#ifdef _WIN32
+    const char *key = _fullpath(resolved, joined, Z_PATH_MAX) ? resolved : joined;
+#else
     const char *key = realpath(joined, resolved) ? resolved : joined;
+#endif
     for (size_t i = 0; i < ctx->modules.count; i++) {
         if (strcmp(ctx->modules.items[i].abs_path, key) == 0) {
             free(joined);
