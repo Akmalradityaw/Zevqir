@@ -14,6 +14,7 @@ const char *type_name(ZTypeKind kind) {
         case TYPE_ARRAY: return "array";
         case TYPE_MAP: return "map";
         case TYPE_STRUCT: return "struct";
+        case TYPE_FUNC: return "func";
         case TYPE_ANY: return "any";
         case TYPE_UNKNOWN:
         default: return "unknown";
@@ -31,6 +32,7 @@ ZTypeKind type_from_name(const char *name) {
     if (strcmp(name, "void") == 0) return TYPE_VOID;
     if (strcmp(name, "array") == 0) return TYPE_ARRAY;
     if (strcmp(name, "map") == 0) return TYPE_MAP;
+    if (strcmp(name, "func") == 0) return TYPE_FUNC;
     if (strcmp(name, "any") == 0) return TYPE_ANY;
     if (name[0] >= 'A' && name[0] <= 'Z') return TYPE_STRUCT;
     return TYPE_UNKNOWN;
@@ -40,7 +42,8 @@ int type_is_compatible(ZTypeKind expected, ZTypeKind actual) {
     if (expected == TYPE_ANY || expected == TYPE_UNKNOWN) return 1;
     if (expected == actual) return 1;
     if (actual == TYPE_NULL && (expected == TYPE_STRING || expected == TYPE_ARRAY ||
-                                expected == TYPE_MAP || expected == TYPE_STRUCT)) {
+                                expected == TYPE_MAP || expected == TYPE_STRUCT ||
+                                expected == TYPE_FUNC)) {
         return 1;
     }
     return 0;

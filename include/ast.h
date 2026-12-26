@@ -57,6 +57,7 @@ typedef enum {
     AST_THROW,
     AST_TRY,
     AST_FN_DECL,
+    AST_FN_EXPR,
     AST_STRUCT_DECL,
     AST_IMPORT
 } AstKind;

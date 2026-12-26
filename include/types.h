@@ -13,6 +13,7 @@ typedef enum {
     TYPE_ARRAY,
     TYPE_MAP,
     TYPE_STRUCT,
+    TYPE_FUNC,
     TYPE_ANY
 } ZTypeKind;
 

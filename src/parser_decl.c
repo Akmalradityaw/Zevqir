@@ -83,6 +83,50 @@ AstNode *p_parse_fn(Parser *p) {
     return n;
 }
 
+AstNode *p_parse_fn_expr(Parser *p) {
+    int line = p->prev.line, col = p->prev.col;
+    if (!p_expect(p, TOKEN_LPAREN, "expected '(' after 'fn'")) return NULL;
+    AstParam *params = NULL;
+    size_t pcount = 0;
+    if (parse_param_list(p, &params, &pcount) != 0) return NULL;
+    char *ret_type = NULL;
+    if (p_match(p, TOKEN_ARROW)) {
+        if (!p_expect(p, TOKEN_IDENT, "expected return type after '->'")) {
+            for (size_t i = 0; i < pcount; i++) { free(params[i].name); free(params[i].type_name); }
+            free(params); return NULL;
+        }
+        ret_type = ast_strdup(p->prev.start, p->prev.length);
+    }
+    if (!p_expect(p, TOKEN_LBRACE, "expected '{' before function body")) {
+        for (size_t i = 0; i < pcount; i++) { free(params[i].name); free(params[i].type_name); }
+        free(params); free(ret_type); return NULL;
+    }
+    int saved_loop = p->loop_depth, saved_sw = p->switch_depth;
+    p->loop_depth = 0;
+    p->switch_depth = 0;
+    p->fn_depth++;
+    AstNode *body = p_parse_block(p);
+    p->fn_depth--;
+    p->loop_depth = saved_loop;
+    p->switch_depth = saved_sw;
+    if (!body) {
+        for (size_t i = 0; i < pcount; i++) { free(params[i].name); free(params[i].type_name); }
+        free(params); free(ret_type); return NULL;
+    }
+    AstNode *n = ast_new(AST_FN_EXPR, line, col);
+    if (!n) {
+        ast_free(body);
+        for (size_t i = 0; i < pcount; i++) { free(params[i].name); free(params[i].type_name); }
+        free(params); free(ret_type); return NULL;
+    }
+    n->as.fn_decl.name = ast_strdup("<anon>", 6);
+    n->as.fn_decl.params = params;
+    n->as.fn_decl.pcount = pcount;
+    n->as.fn_decl.ret_type = ret_type;
+    n->as.fn_decl.body = body;
+    return n;
+}
+
 AstNode *p_parse_struct(Parser *p) {
     int line = p->prev.line, col = p->prev.col;
     if (!p_expect(p, TOKEN_IDENT, "expected struct name")) return NULL;

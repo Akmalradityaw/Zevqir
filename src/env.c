@@ -1,4 +1,5 @@
 #include "env.h"
+#include "closure.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +21,8 @@ void env_clear(Env *env) {
     if (!env) return;
     for (size_t i = 0; i < env->count; i++) {
         free(env->items[i].name);
-        value_free(&env->items[i].val);
+        if (env->items[i].cell) zcell_release(env->items[i].cell);
+        else value_free(&env->items[i].val);
     }
     free(env->items);
     env->items = NULL;
@@ -85,6 +87,39 @@ int env_define(Env *env, const char *name, ZTypeKind type, int is_const, ZValue 
     env->items[env->count].declared_type = effective;
     env->items[env->count].is_const = is_const ? 1 : 0;
     env->items[env->count].val = val;
+    env->items[env->count].cell = NULL;
+    env->count++;
+    return 0;
+}
+
+ZCell *env_entry_promote(EnvEntry *e) {
+    if (!e) return NULL;
+    if (!e->cell) {
+        e->cell = zcell_new(e->val);
+        e->val = value_null();
+    }
+    return e->cell;
+}
+
+ZValue *env_entry_ptr(EnvEntry *e) {
+    return e->cell ? &e->cell->val : &e->val;
+}
+
+int env_define_cell(Env *env, const char *name, ZTypeKind type, int is_const, ZCell *cell) {
+    if (env->count >= env->cap) {
+        size_t ncap = (env->cap == 0) ? 8 : env->cap * 2;
+        EnvEntry *tmp = realloc(env->items, ncap * sizeof(*tmp));
+        if (!tmp) return -1;
+        env->items = tmp;
+        env->cap = ncap;
+    }
+    char *copy = dup_name(name);
+    if (!copy) return -1;
+    env->items[env->count].name = copy;
+    env->items[env->count].declared_type = type;
+    env->items[env->count].is_const = is_const ? 1 : 0;
+    env->items[env->count].val = value_null();
+    env->items[env->count].cell = zcell_retain(cell);
     env->count++;
     return 0;
 }
@@ -109,7 +144,8 @@ int env_assign(Env *env, const char *name, ZValue val,
                  type_name(actual), name, type_name(e->declared_type));
         return -1;
     }
-    value_free(&e->val);
-    e->val = val;
+    ZValue *slot = env_entry_ptr(e);
+    value_free(slot);
+    *slot = val;
     return 0;
 }
