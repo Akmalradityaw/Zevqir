@@ -8,6 +8,10 @@
 #include "parser.h"
 #include "value.h"
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -228,6 +232,10 @@ static void check_and_publish(const LspDoc *doc) {
 }
 
 int lsp_run(void) {
+#ifdef _WIN32
+    _setmode(_fileno(stdin), _O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
     LspDoc doc = {0};
     int shutdown_req = 0;
     for (;;) {

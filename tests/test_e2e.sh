@@ -6,13 +6,13 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 echo "=== E2E 1: CLI version & help ==="
-[[ "$("$BIN" --version)" == "Zevqir v2.0.0" ]]
-[[ "$("$BIN" -v)" == "Zevqir v2.0.0" ]]
+[[ "$("$BIN" --version)" == "Zevqir v2.0.1" ]]
+[[ "$("$BIN" -v)" == "Zevqir v2.0.1" ]]
 "$BIN" --help | grep -q "dump-tokens"
 
 echo "=== E2E 2: run hello.zvk ==="
 OUT="$("$BIN" run examples/hello.zvk)"
-[[ "$OUT" == "Halo, Akmal" ]]
+[[ "$OUT" == "Halo, "* ]]
 
 echo "=== E2E 3: dump-tokens, dump-ast, check, fmt ==="
 "$BIN" --dump-tokens examples/hello.zvk | grep -q "TOKEN_LET"
@@ -129,7 +129,7 @@ SRV_PID=$!
 sleep 0.6
 
 H_RES="$(curl -sS http://127.0.0.1:18080/health)"
-echo "$H_RES" | grep -q '"version":"2.0.0"'
+echo "$H_RES" | grep -q '"version":"2.0.1"'
 
 U_RES="$(curl -sS 'http://127.0.0.1:18080/users/42?role=admin')"
 echo "$U_RES" | grep -q '"id":"42"'

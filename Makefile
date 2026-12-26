@@ -5,6 +5,9 @@ INC := -Iinclude
 CFLAGS := $(STD) $(WARN) $(INC)
 LDFLAGS := -lm
 DEBUG_FLAGS := -g -O0 -fsanitize=address,undefined -fno-omit-frame-pointer
+WIN_CC := x86_64-w64-mingw32-gcc
+WIN_TARGET := $(BUILD_DIR)/zevqir.exe
+WIN_LDFLAGS := -static -lws2_32 -lm
 
 BUILD_DIR := build
 TARGET := $(BUILD_DIR)/zevqir
@@ -52,9 +55,14 @@ LIB_SRC := \
 SRC := src/main.c $(LIB_SRC)
 HEADERS := $(wildcard include/*.h)
 
-.PHONY: all debug test e2e valgrind clean
+.PHONY: all debug windows test e2e valgrind clean
 
 all: $(TARGET)
+
+windows: $(WIN_TARGET)
+
+$(WIN_TARGET): $(SRC) $(HEADERS) | $(BUILD_DIR)
+	$(WIN_CC) $(CFLAGS) $(SRC) $(WIN_LDFLAGS) -o $(WIN_TARGET)
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
