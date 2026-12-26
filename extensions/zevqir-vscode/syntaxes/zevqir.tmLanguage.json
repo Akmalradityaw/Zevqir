@@ -1,0 +1,67 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Zevqir",
+  "scopeName": "source.zevqir",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#chars" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#constants" },
+    { "include": "#builtins" },
+    { "include": "#functions" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.zevqir", "match": "//.*$" },
+        { "name": "comment.block.zevqir", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.zevqir",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.zevqir", "match": "\\\\[nrt\\\\\"'0]" }
+      ]
+    },
+    "chars": {
+      "name": "string.quoted.single.zevqir",
+      "match": "'(\\\\[nrt\\\\\"'0]|[^'\\\\])'"
+    },
+    "numbers": {
+      "name": "constant.numeric.zevqir",
+      "match": "\\b\\d+(\\.\\d+)?\\b"
+    },
+    "keywords": {
+      "name": "keyword.control.zevqir",
+      "match": "\\b(let|const|fn|return|if|else|switch|case|default|for|while|do|break|continue|try|catch|finally|throw|struct|import|as)\\b"
+    },
+    "types": {
+      "name": "storage.type.zevqir",
+      "match": "\\b(int|float|double|bool|char|string|void|array|map|any)\\b"
+    },
+    "constants": {
+      "patterns": [
+        { "name": "constant.language.zevqir", "match": "\\b(true|false|null)\\b" },
+        { "name": "constant.other.zevqir", "match": "\\b[A-Z][A-Z0-9_]{1,}\\b" }
+      ]
+    },
+    "builtins": {
+      "name": "support.function.builtin.zevqir",
+      "match": "\\b(print|println|assert|readLine|readInt|readFloat|readBool|len|push|pop|has|keys|remove|str_len|str_upper|str_lower|str_trim|str_contains|str_split|math_abs|math_sqrt|math_pow|math_floor|math_ceil|to_string|to_int|to_float|json_parse|json_stringify|env_load|env_get|fs_read|fs_write|fs_append|fs_exists|http_route|http_serve)\\b"
+    },
+    "functions": {
+      "name": "entity.name.function.zevqir",
+      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*\\()"
+    },
+    "operators": {
+      "name": "keyword.operator.zevqir",
+      "match": "(->|==|!=|<=|>=|&&|\\|\\||\\+=|-=|\\*=|/=|%=|[+\\-*/%!=<>?:])"
+    }
+  }
+}
