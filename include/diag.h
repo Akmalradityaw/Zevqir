@@ -13,7 +13,7 @@ typedef enum {
 
 typedef struct {
     DiagKind kind;
-    const char *file;
+    char file[256];
     int line;
     int col;
     char message[256];

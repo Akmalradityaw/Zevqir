@@ -16,7 +16,14 @@ void diag_set(Diagnostic *d, DiagKind kind, const char *file, int line, int col,
         return;
     }
     d->kind = kind;
-    d->file = file;
+    if (file != NULL && file[0] != '\0') {
+        size_t fl = strlen(file);
+        if (fl >= sizeof(d->file)) fl = sizeof(d->file) - 1;
+        memcpy(d->file, file, fl);
+        d->file[fl] = '\0';
+    } else {
+        d->file[0] = '\0';
+    }
     d->line = line;
     d->col = col;
     if (fmt == NULL) {
@@ -88,7 +95,7 @@ void diag_print(FILE *stream, const Diagnostic *d, const char *source) {
     if (stream == NULL || d == NULL || d->kind == DIAG_NONE) {
         return;
     }
-    const char *file = (d->file != NULL && d->file[0] != '\0') ? d->file : "<input>";
+    const char *file = (d->file[0] != '\0') ? d->file : "<input>";
     if (d->line > 0 && d->col > 0) {
         fprintf(stream, "[ERR] %s:%d:%d: [%s] %s\n",
                 file, d->line, d->col, diag_kind_name(d->kind), d->message);
