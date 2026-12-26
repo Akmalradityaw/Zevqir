@@ -6,8 +6,8 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 echo "=== E2E 1: CLI version & help ==="
-[[ "$("$BIN" --version)" == "Zevqir v2.0.1" ]]
-[[ "$("$BIN" -v)" == "Zevqir v2.0.1" ]]
+[[ "$("$BIN" --version)" == "Zevqir v3.0.0" ]]
+[[ "$("$BIN" -v)" == "Zevqir v3.0.0" ]]
 "$BIN" --help | grep -q "dump-tokens"
 
 echo "=== E2E 2: run hello.zvk ==="
@@ -129,7 +129,7 @@ SRV_PID=$!
 sleep 0.6
 
 H_RES="$(curl -sS http://127.0.0.1:18080/health)"
-echo "$H_RES" | grep -q '"version":"2.0.1"'
+echo "$H_RES" | grep -q '"version":"3.0.0"'
 
 U_RES="$(curl -sS 'http://127.0.0.1:18080/users/42?role=admin')"
 echo "$U_RES" | grep -q '"id":"42"'
