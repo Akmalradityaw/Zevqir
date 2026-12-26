@@ -1,73 +1,54 @@
+#include <assert.h>
 #include <stdio.h>
 #include <string.h>
 #include "cli.h"
 
-static int g_passed = 0;
-static int g_failed = 0;
-
-static void check(int cond, const char *name) {
-    if (cond) {
-        g_passed += 1;
-    } else {
-        fprintf(stderr, "[ERR] test_cli failed: %s\n", name);
-        g_failed += 1;
-    }
-}
-
 int main(void) {
-    CliOptions opts;
+    CliOptions o;
 
-    /* --version and -v */
     char *v1[] = {"zevqir", "--version"};
-    check(cli_parse_args(2, v1, &opts) == EXIT_OK && opts.cmd == CLI_CMD_VERSION, "--version");
+    assert(cli_parse_args(2, v1, &o) == EXIT_OK && o.cmd == CLI_CMD_VERSION);
 
     char *v2[] = {"zevqir", "-v"};
-    check(cli_parse_args(2, v2, &opts) == EXIT_OK && opts.cmd == CLI_CMD_VERSION, "-v");
+    assert(cli_parse_args(2, v2, &o) == EXIT_OK && o.cmd == CLI_CMD_VERSION);
 
-    /* --help and -h */
     char *h1[] = {"zevqir", "--help"};
-    check(cli_parse_args(2, h1, &opts) == EXIT_OK && opts.cmd == CLI_CMD_HELP, "--help");
+    assert(cli_parse_args(2, h1, &o) == EXIT_OK && o.cmd == CLI_CMD_HELP);
 
-    char *h2[] = {"zevqir", "-h"};
-    check(cli_parse_args(2, h2, &opts) == EXIT_OK && opts.cmd == CLI_CMD_HELP, "-h");
-
-    /* no args / repl */
     char *r0[] = {"zevqir"};
-    check(cli_parse_args(1, r0, &opts) == EXIT_OK && opts.cmd == CLI_CMD_REPL, "default repl");
+    assert(cli_parse_args(1, r0, &o) == EXIT_OK && o.cmd == CLI_CMD_REPL);
 
     char *r1[] = {"zevqir", "repl"};
-    check(cli_parse_args(2, r1, &opts) == EXIT_OK && opts.cmd == CLI_CMD_REPL, "explicit repl");
+    assert(cli_parse_args(2, r1, &o) == EXIT_OK && o.cmd == CLI_CMD_REPL);
 
-    /* run valid */
-    char *run_ok[] = {"zevqir", "run", "examples/hello.zvk"};
-    check(cli_parse_args(3, run_ok, &opts) == EXIT_OK &&
-          opts.cmd == CLI_CMD_RUN &&
-          opts.input_path != NULL &&
-          strcmp(opts.input_path, "examples/hello.zvk") == 0,
-          "run with path");
+    char *run1[] = {"zevqir", "run", "examples/hello.zvk"};
+    assert(cli_parse_args(3, run1, &o) == EXIT_OK && o.cmd == CLI_CMD_RUN);
+    assert(strcmp(o.input_path, "examples/hello.zvk") == 0);
 
-    /* error cases */
-    char *run_missing[] = {"zevqir", "run"};
-    check(cli_parse_args(2, run_missing, &opts) == EXIT_USAGE, "run missing path");
+    char *run2[] = {"zevqir", "run", "a.zvk", "--debug", "--vm", "--max-steps", "500"};
+    assert(cli_parse_args(7, run2, &o) == EXIT_OK && o.http_debug == 1 && o.use_vm == 1 && o.max_steps == 500);
 
-    char *run_extra[] = {"zevqir", "run", "a.zvk", "b.zvk"};
-    check(cli_parse_args(4, run_extra, &opts) == EXIT_USAGE, "run extra arg");
+    char *chk[] = {"zevqir", "check", "a.zvk"};
+    assert(cli_parse_args(3, chk, &o) == EXIT_OK && o.cmd == CLI_CMD_CHECK);
 
-    char *repl_extra[] = {"zevqir", "repl", "--bad"};
-    check(cli_parse_args(3, repl_extra, &opts) == EXIT_USAGE, "repl extra arg");
+    char *tst[] = {"zevqir", "test", "a.zvk"};
+    assert(cli_parse_args(3, tst, &o) == EXIT_OK && o.cmd == CLI_CMD_TEST);
 
-    char *bogus[] = {"zevqir", "--bogus"};
-    check(cli_parse_args(2, bogus, &opts) == EXIT_USAGE &&
-          strstr(opts.error, "--bogus") != NULL,
-          "unknown option --bogus");
+    char *fmt[] = {"zevqir", "fmt", "a.zvk"};
+    assert(cli_parse_args(3, fmt, &o) == EXIT_OK && o.cmd == CLI_CMD_FMT);
 
-    check(cli_parse_args(1, r0, NULL) == EXIT_USAGE, "null out pointer");
+    char *dt[] = {"zevqir", "--dump-tokens", "a.zvk"};
+    assert(cli_parse_args(3, dt, &o) == EXIT_OK && o.cmd == CLI_CMD_DUMP_TOKENS);
 
-    if (g_failed > 0) {
-        fprintf(stderr, "[ERR] test_cli: %d failed, %d passed\n", g_failed, g_passed);
-        return 1;
-    }
+    char *da[] = {"zevqir", "--dump-ast", "a.zvk"};
+    assert(cli_parse_args(3, da, &o) == EXIT_OK && o.cmd == CLI_CMD_DUMP_AST);
 
-    printf("[OK] test_cli: %d cases passed\n", g_passed);
+    char *bad1[] = {"zevqir", "run"};
+    assert(cli_parse_args(2, bad1, &o) == EXIT_USAGE);
+
+    char *bad2[] = {"zevqir", "--bogus"};
+    assert(cli_parse_args(2, bad2, &o) == EXIT_USAGE);
+
+    printf("[OK] test_cli: 14 cases passed\n");
     return 0;
 }

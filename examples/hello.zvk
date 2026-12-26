@@ -1,0 +1,3 @@
+// Contoh file .zvk untuk uji file icon di Zed
+let nama: string = "Akmal Raditya Wijaya";
+println("Halo,", nama);

@@ -1,0 +1,22 @@
+// Contoh REST API dengan handler .zvk asli (Fase 8)
+fn health(req) -> map {
+  return {"ok": true, "engine": "Zevqir", "version": "2.0.0"};
+}
+
+fn get_user(req) -> map {
+  let uid: string = req["params"]["id"];
+  let role: string = has(req["query"], "role") ? req["query"]["role"] : "member";
+  return {"ok": true, "id": uid, "role": role};
+}
+
+fn create_user(req) -> map {
+  if (has(req, "json")) {
+    return {"status": 201, "body": {"ok": true, "created": req["json"]}};
+  }
+  return {"status": 400, "body": {"ok": false, "error": "missing json body"}};
+}
+
+http_route("GET", "/health", "health");
+http_route("GET", "/users/:id", "get_user");
+http_route("POST", "/users", "create_user");
+http_serve(18080);
