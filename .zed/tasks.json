@@ -1,12 +1,53 @@
 [
   {
-    "label": "Build & Run Zevqir",
-    "command": "make && ./build/zevqir run examples/api.zvk",
+    "label": "Zevqir: Run File",
+    "command": "./build/zevqir",
+    "args": ["run", "$ZED_RELATIVE_FILE"],
+    "tags": ["zevqir-run"],
     "reveal": "always"
   },
   {
-    "label": "Clean Build",
-    "command": "make clean",
+    "label": "Zevqir: Debug Run",
+    "command": "sh",
+    "args": ["-c", "./build/zevqir check \"$ZED_RELATIVE_FILE\" && ./build/zevqir run \"$ZED_RELATIVE_FILE\" --debug --max-steps 50000"],
+    "tags": ["zevqir-run"],
+    "reveal": "always"
+  },
+  {
+    "label": "Zevqir: Check File",
+    "command": "./build/zevqir",
+    "args": ["check", "$ZED_RELATIVE_FILE"],
+    "reveal": "always"
+  },
+  {
+    "label": "Zevqir: Test File",
+    "command": "./build/zevqir",
+    "args": ["test", "$ZED_RELATIVE_FILE"],
+    "tags": ["zevqir-test"],
+    "reveal": "always"
+  },
+  {
+    "label": "Zevqir: Format File",
+    "command": "./build/zevqir",
+    "args": ["fmt", "$ZED_RELATIVE_FILE"],
+    "reveal": "always"
+  },
+  {
+    "label": "Zevqir: Start REPL",
+    "command": "./build/zevqir",
+    "args": ["repl"],
+    "reveal": "always"
+  },
+  {
+    "label": "Zevqir: Build & E2E",
+    "command": "sh",
+    "args": ["-c", "make clean && make && make test && make e2e"],
+    "reveal": "always"
+  },
+  {
+    "label": "Zevqir: Clean Build",
+    "command": "make",
+    "args": ["clean"],
     "reveal": "always"
   }
 ]

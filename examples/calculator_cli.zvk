@@ -1,0 +1,33 @@
+// Kalkulator interaktif CLI (Zevqir)
+let running: bool = true;
+while (running) {
+  let op: string = readLine("Operator (+, -, *, /, q): ");
+  if (op == "q") {
+    running = false;
+  } else {
+    let a: float = readFloat("Angka A: ");
+    let b: float = readFloat("Angka B: ");
+    try {
+      switch (op) {
+        case "+":
+          println("Hasil:", a + b);
+          break;
+        case "-":
+          println("Hasil:", a - b);
+          break;
+        case "*":
+          println("Hasil:", a * b);
+          break;
+        case "/":
+          println("Hasil:", a / b);
+          break;
+        default:
+          println("Operator tidak dikenal:", op);
+          break;
+      }
+    } catch (e) {
+      println("[ERR]", e["kind"], e["message"]);
+    }
+  }
+}
+println("Selesai.");

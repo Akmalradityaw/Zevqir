@@ -1,0 +1,9 @@
+[
+  {
+    "context": "Editor && extension == zvk",
+    "bindings": {
+      "f5": ["task::Spawn", { "task_name": "Zevqir: Run File" }],
+      "shift-f5": ["task::Spawn", { "task_name": "Zevqir: Debug Run" }]
+    }
+  }
+]

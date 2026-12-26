@@ -1,0 +1,40 @@
+{
+  "name": "zevqir-lang",
+  "displayName": "Zevqir (.zvk)",
+  "description": "Language support, syntax highlighting, snippets, and file icon for Zevqir (.zvk)",
+  "version": "0.1.0",
+  "publisher": "zevqir",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "zevqir",
+        "aliases": ["Zevqir", "zvk"],
+        "extensions": [".zvk"],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/zevqir.svg",
+          "dark": "./icons/zevqir.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "zevqir",
+        "scopeName": "source.zevqir",
+        "path": "./syntaxes/zevqir.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "zevqir",
+        "path": "./snippets/zevqir.json"
+      }
+    ]
+  }
+}

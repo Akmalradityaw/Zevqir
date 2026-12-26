@@ -65,42 +65,45 @@ Hasil audit repo menunjukkan bahwa sintaks `.zvk` yang sudah ada di `examples/ap
 
 | Versi | Fase | Tema | Fitur Inti | Estimasi File | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `v0.1.0` | Fase 0 | Struktur C11 & Build | Tata letak `src/`/`include/`/`tests/`, `Makefile` ketat, `version.h` | 6 | `[Planned]` |
-| `v0.1.1` | Fase 0 | CLI & Exit Code | Flag `--version`, `-v`, `--help`, parser argumen, exit code standar | 5 | `[Planned]` |
-| `v0.1.2` | Fase 0 | Loader & Diagnostik | Pembaca file `.zvk` aman, struct error ASCII (`line`, `col`) | 5 | `[Planned]` |
-| `v0.2.0` | Fase 1 | Lexer & Literals | Token zero-copy (`line`, `col`), komentar `//`/`/* */`, literals | 5 | `[Planned]` |
-| `v0.2.1` | Fase 1 | Dump Tokens | Mode `--dump-tokens`, pelaporan error leksikal dengan potongan baris | 4 | `[Planned]` |
-| `v0.2.2` | Fase 1 | Parser & AST Dasar | Recursive-descent awal, node AST, mode `--dump-ast` | 6 | `[Planned]` |
-| `v0.3.0` | Fase 2 | Sistem Tipe & Nilai | Tipe `int`, `float`, `bool`, `char`, `string`, `null`, escape sequence | 6 | `[Planned]` |
-| `v0.3.1` | Fase 2 | Variabel & Scope | `let`, `const`, type check, environment scope, casting `as` | 6 | `[Planned]` |
-| `v0.3.2` | Fase 2 | Operator & Evaluator | Aritmatika, relasi, logika, unary, `+=`/`-=`, presedens ekspresi | 6 | `[Planned]` |
-| `v0.4.0` | Fase 3 | Output Terminal | `zevqir run <file.zvk>`, `print`, `println`, output terformat | 5 | `[Planned]` |
-| `v0.4.1` | Fase 3 | Input Interaktif | `readLine`, `readInt`, `readFloat`, `readBool` dengan validasi `stdin` | 5 | `[Planned]` |
-| `v0.4.2` | Fase 3 | REPL Interaktif | `zevqir` / `zevqir repl`, multi-baris `{}`, `.help`/`.vars`/`.type`/`.clear`/`.exit` | 6 | `[Planned]` |
-| `v0.5.0` | Fase 4 | Percabangan | Lexical block `{}`, `if`/`else if`/`else`, ekspresi ternary `?:` | 5 | `[Planned]` |
-| `v0.5.1` | Fase 4 | Switch Statement | `switch`/`case`/`default`, aturan `break`, larangan fallthrough implisit | 5 | `[Planned]` |
-| `v0.5.2` | Fase 4 | Perulangan | `for`, `while`, `do-while`, `break`, `continue`, iteration/stack guard | 6 | `[Planned]` |
-| `v0.6.0` | Fase 5 | Fungsi & Rekursi | `fn`, parameter, `return`, rekursi, stack trace saat error | 6 | `[Planned]` |
-| `v0.6.1` | Fase 5 | Koleksi Array | `array<T>`, literal `[...]`, indexing, bounds check, `len`/`push`/`pop` | 5 | `[Planned]` |
-| `v0.6.2` | Fase 5 | Koleksi Map | `map<string, T>`, literal `{...}`, akses key, `keys`/`has`/`remove` | 5 | `[Planned]` |
-| `v0.7.0` | Fase 5 | Stdlib Awal | Built-in string, math (`abs`, `sqrt`, `pow`, `floor`, `ceil`), konversi tipe | 5 | `[Planned]` |
-| `v0.7.1` | Fase 5 | Error Terstruktur | `try`/`catch`/`finally`/`throw`, kategori error (`SYNTAX`/`TYPE`/`RUNTIME`/`IO`) | 6 | `[Planned]` |
-| `v0.8.0` | Fase 6 | Module Import | `import "<path>"`, resolusi path relatif, deteksi circular import | 6 | `[Planned]` |
-| `v0.8.1` | Fase 6 | File I/O Lokal | `fs_read`, `fs_write`, `fs_exists`, `fs_append` dengan batas path/size | 5 | `[Planned]` |
-| `v0.8.2` | Fase 6 | Struct & Method | `struct`, inisialisasi field, akses `.`, method dengan `self` | 6 | `[Planned]` |
-| `v0.9.0` | Fase 6 | JSON Engine C11 | `json_parse` dan `json_stringify` murni C11 dengan escape penuh | 6 | `[Planned]` |
-| `v0.9.1` | Fase 6 | Audit Memori | Arena/ownership cleanup, uji ASan/UBSan + Valgrind nol leak | 6 | `[Planned]` |
-| `v1.0.0` | Fase 7 | Rilis Inti Stabil | Grammar EBNF terkunci, regresi E2E, benchmark WSL2, referensi bahasa | 7 | `[Planned]` |
-| `v1.1.0` | Fase 8 | Socket & HTTP Parser | TCP socket POSIX, HTTP/1.1 parser dengan `Content-Length` penuh | 6 | `[Planned]` |
-| `v1.2.0` | Fase 8 | Route Handler `.zvk` | Router `GET`/`POST`/`PUT`/`DELETE` memanggil fungsi/blok `.zvk` | 6 | `[Planned]` |
-| `v1.3.0` | Fase 8 | Param, Query & Status | Path param `:id`, query parser, status `200`/`400`/`404`/`405`/`500`, `Allow` | 6 | `[Planned]` |
-| `v1.4.0` | Fase 8 | Middleware & Debug | Middleware `before`/`after`, log request ASCII, endpoint `/_debug` | 6 | `[Planned]` |
-| `v1.5.0` | Fase 8 | JSON API & Shutdown | Body JSON terintegrasi, `json_escape`, `SIGINT`/`SIGTERM` graceful shutdown | 6 | `[Planned]` |
-| `v1.6.0` | Fase 9 | Config & `.env` | Parser `.env`, `env_get`, mode dev/prod | 5 | `[Planned]` |
-| `v1.7.0` | Fase 9 | Test Runner & Tooling | `zevqir test`, `zevqir check`, `zevqir fmt` dasar | 6 | `[Planned]` |
-| `v1.8.0` | Fase 9 | Worker & `poll`/`epoll` | Non-blocking I/O loop dan worker pool terbatas Linux | 6 | `[Planned]` |
-| `v1.9.0` | Fase 9 | Bytecode VM (`.zbc`) | Evaluasi & compiler tree-walk ke bytecode VM stack-based | 7 | `[Planned]` |
-| `v2.0.0` | Fase 9 | Hardening & Rilis v2 | Audit keamanan HTTP/parser, soak test, rilis stabil bahasa + backend | 7 | `[Planned]` |
+| `v0.1.0` | Fase 0 | Struktur C11 & Build | Tata letak `src/`/`include/`/`tests/`, `Makefile` ketat, `version.h` | 6 | `[Done]` |
+| `v0.1.1` | Fase 0 | CLI & Exit Code | Flag `--version`, `-v`, `--help`, parser argumen, exit code standar | 5 | `[Done]` |
+| `v0.1.2` | Fase 0 | Loader & Diagnostik | Pembaca file `.zvk` aman, struct error ASCII (`line`, `col`) | 5 | `[Done]` |
+| `v0.2.0` | Fase 1 | Lexer & Literals | Token zero-copy (`line`, `col`), komentar `//`/`/* */`, literals | 5 | `[Done]` |
+| `v0.2.1` | Fase 1 | Dump Tokens | Mode `--dump-tokens`, pelaporan error leksikal dengan potongan baris | 4 | `[Done]` |
+| `v0.2.2` | Fase 1 | Parser & AST Dasar | Recursive-descent awal, node AST, mode `--dump-ast` | 6 | `[Done]` |
+| `v0.3.0` | Fase 2 | Sistem Tipe & Nilai | Tipe `int`, `float`, `bool`, `char`, `string`, `null`, escape sequence | 6 | `[Done]` |
+| `v0.3.1` | Fase 2 | Variabel & Scope | `let`, `const`, type check, environment scope, casting `as` | 6 | `[Done]` |
+| `v0.3.2` | Fase 2 | Operator & Evaluator | Aritmatika, relasi, logika, unary, `+=`/`-=`, presedens ekspresi | 6 | `[Done]` |
+| `v0.4.0` | Fase 3 | Output Terminal | `zevqir run <file.zvk>`, `print`, `println`, output terformat | 5 | `[Done]` |
+| `v0.4.1` | Fase 3 | Input Interaktif | `readLine`, `readInt`, `readFloat`, `readBool` dengan validasi `stdin` | 5 | `[Done]` |
+| `v0.4.2` | Fase 3 | REPL Interaktif | `zevqir` / `zevqir repl`, multi-baris `{}`, `.help`/`.vars`/`.type`/`.clear`/`.exit` | 6 | `[Done]` |
+| `v0.5.0` | Fase 4 | Percabangan | Lexical block `{}`, `if`/`else if`/`else`, ekspresi ternary `?:` | 5 | `[Done]` |
+| `v0.5.1` | Fase 4 | Switch Statement | `switch`/`case`/`default`, aturan `break`, larangan fallthrough implisit | 5 | `[Done]` |
+| `v0.5.2` | Fase 4 | Perulangan | `for`, `while`, `do-while`, `break`, `continue`, iteration/stack guard | 6 | `[Done]` |
+| `v0.6.0` | Fase 5 | Fungsi & Rekursi | `fn`, parameter, `return`, rekursi, stack trace saat error | 6 | `[Done]` |
+| `v0.6.1` | Fase 5 | Koleksi Array | `array<T>`, literal `[...]`, indexing, bounds check, `len`/`push`/`pop` | 5 | `[Done]` |
+| `v0.6.2` | Fase 5 | Koleksi Map | `map<string, T>`, literal `{...}`, akses key, `keys`/`has`/`remove` | 5 | `[Done]` |
+| `v0.7.0` | Fase 5 | Stdlib Awal | Built-in string, math (`abs`, `sqrt`, `pow`, `floor`, `ceil`), konversi tipe | 5 | `[Done]` |
+| `v0.7.1` | Fase 5 | Error Terstruktur | `try`/`catch`/`finally`/`throw`, kategori error (`SYNTAX`/`TYPE`/`RUNTIME`/`IO`) | 6 | `[Done]` |
+| `v0.8.0` | Fase 6 | Module Import | `import "<path>"`, resolusi path relatif, deteksi circular import | 6 | `[Done]` |
+| `v0.8.1` | Fase 6 | File I/O Lokal | `fs_read`, `fs_write`, `fs_exists`, `fs_append` dengan batas path/size | 5 | `[Done]` |
+| `v0.8.2` | Fase 6 | Struct & Method | `struct`, inisialisasi field, akses `.`, method dengan `self` | 6 | `[Done]` |
+| `v0.9.0` | Fase 6 | JSON Engine C11 | `json_parse` dan `json_stringify` murni C11 dengan escape penuh | 6 | `[Done]` |
+| `v0.9.1` | Fase 6 | Audit Memori | Arena/ownership cleanup, uji ASan/UBSan + Valgrind nol leak | 6 | `[Done]` |
+| `v1.0.0` | Fase 7 | Rilis Inti Stabil | Grammar EBNF terkunci, regresi E2E, benchmark WSL2, referensi bahasa | 7 | `[Done]` |
+| `v1.1.0` | Fase 8 | Socket & HTTP Parser | TCP socket POSIX, HTTP/1.1 parser dengan `Content-Length` penuh | 6 | `[Done]` |
+| `v1.2.0` | Fase 8 | Route Handler `.zvk` | Router `GET`/`POST`/`PUT`/`DELETE` memanggil fungsi/blok `.zvk` | 6 | `[Done]` |
+| `v1.3.0` | Fase 8 | Param, Query & Status | Path param `:id`, query parser, status `200`/`400`/`404`/`405`/`500`, `Allow` | 6 | `[Done]` |
+| `v1.4.0` | Fase 8 | Middleware & Debug | Middleware `before`/`after`, log request ASCII, endpoint `/_debug` | 6 | `[Partial]` |
+| `v1.5.0` | Fase 8 | JSON API & Shutdown | Body JSON terintegrasi, `json_escape`, `SIGINT`/`SIGTERM` graceful shutdown | 6 | `[Done]` |
+| `v1.6.0` | Fase 9 | Config & `.env` | Parser `.env`, `env_get`, mode dev/prod | 5 | `[Done]` |
+| `v1.7.0` | Fase 9 | Test Runner & Tooling | `zevqir test`, `zevqir check`, `zevqir fmt` dasar | 6 | `[Done]` |
+| `v1.8.0` | Fase 9 | Worker & `poll`/`epoll` | Non-blocking I/O loop dan worker pool terbatas Linux | 6 | `[Partial]` |
+| `v1.9.0` | Fase 9 | Bytecode VM (`.zbc`) | Evaluasi & compiler tree-walk ke bytecode VM stack-based | 7 | `[Partial]` |
+| `v2.0.0` | Fase 9 | Hardening & Rilis v2 | Audit keamanan HTTP/parser, soak test, rilis stabil bahasa + backend | 7 | `[Done]` |
+
+
+> Catatan status implementasi `v2.0.0`: hampir seluruh fitur inti (`v0.1.0` sampai `v2.0.0`) sudah diimplementasikan dan lolos `make test`, `make e2e` (12 suite), ASan/UBSan, dan Valgrind 0 leak. Tiga versi ditandai `[Partial]` karena memakai implementasi ringkas: `v1.4.0` (logging ASCII & `/_debug` ber-flag `--debug` aktif, hook middleware `.zvk` belum terhubung), `v1.8.0` (loop HTTP masih blocking `accept()`, belum `epoll()`), dan `v1.9.0` (`--vm` baru mencakup subset ekspresi + `print`/`println`, belum serialisasi `.zbc` ke disk).
 
 Catatan status kode saat ini: prototype HTTP `v0.6.4` di repo (`main.c`, `compiler/`, `runtime/http.*`, `vm/`, `examples/api.zvk`) berstatus **`[Legacy-HTTP]`**. Lihat bagian **Strategi Rekonsiliasi Prototype HTTP `v0.6.x`** di bawah.
 
@@ -170,7 +173,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.1.0`: Struktur Modular C11, `Makefile` Ketat & `version.h`
 
-1. **Identitas Versi:** `v0.1.0` | Fase 0 | `[Planned]` | Dependensi: tidak ada (snapshot arsip `legacy/http-v0.6.4` disarankan lebih dulu).
+1. **Identitas Versi:** `v0.1.0` | Fase 0 | `[Done]` | Dependensi: tidak ada (snapshot arsip `legacy/http-v0.6.4` disarankan lebih dulu).
 2. **Tujuan & Batas Scope:**
    - Tujuan: menyiapkan layout monorepo C11 yang terstruktur (`include/`, `src/`, `tests/`, `examples/`) dengan aturan kompilasi ketat bebas warning.
    - In Scope: `Makefile` (`all`, `debug`, `test`, `valgrind`, `clean`), `include/version.h`, entrypoint minimal `src/main.c`, smoke test `tests/test_smoke.c`, pembaruan `.zed/tasks.json`.
@@ -225,7 +228,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.1.1`: Flag CLI Dasar (`--version`, `-v`, `--help`) & Exit Code Standar
 
-1. **Identitas Versi:** `v0.1.1` | Fase 0 | `[Planned]` | Dependensi: `v0.1.0`.
+1. **Identitas Versi:** `v0.1.1` | Fase 0 | `[Done]` | Dependensi: `v0.1.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menyediakan parsing argumen CLI terpusat dan exit code standar agar seluruh fase berikutnya memakai kontrak perintah yang sama.
    - In Scope: `include/cli.h`, `src/cli.c`, enum `ZevqirExitCode`, perintah `--version`, `-v`, `--help`, `-h`, stub terstruktur subcommand `run`/`repl` yang mengembalikan pesan belum tersedia bila dipanggil sebelum Fase 3.
@@ -278,7 +281,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.1.2`: Pembaca File `.zvk` Aman & Diagnostik Error ASCII Murni
 
-1. **Identitas Versi:** `v0.1.2` | Fase 0 | `[Planned]` | Dependensi: `v0.1.1`.
+1. **Identitas Versi:** `v0.1.2` | Fase 0 | `[Done]` | Dependensi: `v0.1.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memisahkan pembacaan file sumber `.zvk` ke modul sendiri dan menetapkan format pesan error ASCII murni (`file:line:col [CODE] pesan`) beserta cuplikan baris.
    - In Scope: `include/file_loader.h`, `src/file_loader.c`, `include/diag.h`, `src/diag.c`, validasi ekstensi `.zvk` dan batas ukuran file (16 MiB).
@@ -332,7 +335,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.2.0`: Lexer Zero-Copy (`line`, `column`), Komentar & Literals
 
-1. **Identitas Versi:** `v0.2.0` | Fase 1 | `[Planned]` | Dependensi: `v0.1.2`.
+1. **Identitas Versi:** `v0.2.0` | Fase 1 | `[Done]` | Dependensi: `v0.1.2`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: membangun tokenizer zero-copy yang melacak baris dan kolom secara presisi, mendukung komentar `//` dan `/* ... */`, serta literal angka, string, char, boolean, dan null.
    - In Scope: `include/token.h`, `include/lexer.h`, `src/lexer.c`, keyword inti bahasa (`let`, `const`, `fn`, `return`, `if`, `else`, `switch`, `case`, `default`, `for`, `while`, `do`, `break`, `continue`, `try`, `catch`, `finally`, `throw`, `struct`, `import`, `as`, `true`, `false`, `null`), operator satu/dua karakter.
@@ -396,7 +399,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.2.1`: Mode `--dump-tokens` & Pelaporan Error Leksikal Berposisi
 
-1. **Identitas Versi:** `v0.2.1` | Fase 1 | `[Planned]` | Dependensi: `v0.2.0`.
+1. **Identitas Versi:** `v0.2.1` | Fase 1 | `[Done]` | Dependensi: `v0.2.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengintegrasikan lexer ke CLI sehingga pengguna dan agent bisa memeriksa hasil tokenisasi file `.zvk` langsung dari terminal menggunakan `--dump-tokens`.
    - In Scope: flag `--dump-tokens` di `src/cli.c`, fungsi `token_dump_stream()` di `src/token_util.c`, integrasi `src/main.c` dengan `file_loader` + `lexer` + `diag`.
@@ -459,7 +462,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.2.2`: Parser Recursive-Descent Awal, AST Dasar & `--dump-ast`
 
-1. **Identitas Versi:** `v0.2.2` | Fase 1 | `[Planned]` | Dependensi: `v0.2.1`.
+1. **Identitas Versi:** `v0.2.2` | Fase 1 | `[Done]` | Dependensi: `v0.2.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: membangun struktur AST terkelola dan parser recursive-descent dasar untuk ekspresi literal, binary/unary, deklarasi `let`/`const` awal, dan statement ekspresi, lengkap dengan mode `--dump-ast`.
    - In Scope: `include/ast.h`, `src/ast.c`, `include/parser.h`, `src/parser.c`, flag `--dump-ast`, pembaruan test parser otomatis (`make test`).
@@ -529,7 +532,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.3.0`: Sistem Tipe Statis Ringan & Nilai Runtime
 
-1. **Identitas Versi:** `v0.3.0` | Fase 2 | `[Planned]` | Dependensi: `v0.2.2`.
+1. **Identitas Versi:** `v0.3.0` | Fase 2 | `[Done]` | Dependensi: `v0.2.2`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mendefinisikan representasi tipe (`ZType`) dan nilai runtime (`ZValue`) untuk `int`, `float`, `bool`, `char`, `string`, dan `null`, lengkap dengan fungsi perbandingan, cetak nilai, dan pembersihan memori string.
    - In Scope: `include/types.h`, `src/types.c`, `include/value.h`, `src/value.c`, penanganan escape sequence pada literal `string` dan `char`.
@@ -582,7 +585,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.3.1`: Deklarasi Variabel (`let`/`const`), Lexical Scope & Konversi Tipe (`as`)
 
-1. **Identitas Versi:** `v0.3.1` | Fase 2 | `[Planned]` | Dependensi: `v0.3.0`.
+1. **Identitas Versi:** `v0.3.1` | Fase 2 | `[Done]` | Dependensi: `v0.3.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengimplementasikan tabel simbol berantai (`Env`) untuk lexical scoping, aturan `let` (mutable) vs `const` (immutable), type checking saat deklarasi/assignment, dan konversi tipe eksplisit `as`.
    - In Scope: `include/env.h`, `src/env.c`, `include/cast.h`, `src/cast.c`, dukungan node `as` di `ast.h`/`parser.c`.
@@ -639,7 +642,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.3.2`: Operator Aritmatika, Perbandingan, Logika, Unary & Evaluator Ekspresi
 
-1. **Identitas Versi:** `v0.3.2` | Fase 2 | `[Planned]` | Dependensi: `v0.3.1`.
+1. **Identitas Versi:** `v0.3.2` | Fase 2 | `[Done]` | Dependensi: `v0.3.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: melengkapi urutan presedens ekspresi dan membangun evaluator ekspresi (`eval_expr`) sehingga program `.zvk` dapat menghitung ekspresi kompleks dengan tipe yang benar.
    - In Scope: `+`, `-`, `*`, `/`, `%`, konkatenasi string dengan `+`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `&&`, `||` (short-circuit), `!`, unary `-`, assignment `=`, compound `+=`, `-=`, `*=`, `/=`, `%=`, dan pembaruan parser.
@@ -693,7 +696,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.4.0`: Eksekusi `zevqir run <file.zvk>` dengan `print`, `println` & Format Output
 
-1. **Identitas Versi:** `v0.4.0` | Fase 3 | `[Planned]` | Dependensi: `v0.3.2`.
+1. **Identitas Versi:** `v0.4.0` | Fase 3 | `[Done]` | Dependensi: `v0.3.2`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengaktifkan alur penuh `zevqir run <file.zvk>` di terminal seperti menjalankan program Java sederhana, lengkap dengan fungsi output `print()` dan `println()` yang langsung mengalir ke `stdout`.
    - In Scope: built-in `print(args...)` dan `println(args...)`, dukungan node call ekspresi dasar di AST/parser, eksekusi program di `src/main.c`, contoh `examples/hello.zvk`.
@@ -758,7 +761,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.4.1`: Input Interaktif `stdin` Bervalidasi Tipe (Alur `Scanner`)
 
-1. **Identitas Versi:** `v0.4.1` | Fase 3 | `[Planned]` | Dependensi: `v0.4.0`.
+1. **Identitas Versi:** `v0.4.1` | Fase 3 | `[Done]` | Dependensi: `v0.4.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menambahkan pembacaan input interaktif dari terminal (setara alur `Scanner` di Java) dengan validasi tipe ketat dan pesan error yang tidak membiarkan sampah di buffer `stdin`.
    - In Scope: `readLine([prompt])`, `readInt([prompt])`, `readFloat([prompt])`, `readBool([prompt])` di `src/builtins_stdin.c`, contoh `examples/scanner.zvk`.
@@ -824,7 +827,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.4.2`: Mode REPL Interaktif (`zevqir` / `zevqir repl`)
 
-1. **Identitas Versi:** `v0.4.2` | Fase 3 | `[Planned]` | Dependensi: `v0.4.1`.
+1. **Identitas Versi:** `v0.4.2` | Fase 3 | `[Done]` | Dependensi: `v0.4.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menghadirkan read-eval-print loop interaktif langsung di terminal dengan state variabel persisten antar baris, dukungan input multi-baris `{ ... }`, dan perintah sesi.
    - In Scope: `include/repl.h`, `src/repl.c`, `src/repl_cmd.c`, perintah sesi `.help`, `.vars`, `.type <nama>`, `.clear`, `.exit`, prompt ASCII (`zvk> ` dan `...> `).
@@ -893,7 +896,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.5.0`: Blok `{}` Ber-Scope Leksikal, `if`/`else if`/`else` & Ternary `?:`
 
-1. **Identitas Versi:** `v0.5.0` | Fase 4 | `[Planned]` | Dependensi: `v0.4.2`.
+1. **Identitas Versi:** `v0.5.0` | Fase 4 | `[Done]` | Dependensi: `v0.4.2`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengaktifkan percabangan kondisional dan blok kode dengan scope leksikal penuh.
    - In Scope: statement blok `{ ... }`, `if (cond) stmt [else stmt]`, rantai `else if`, ekspresi ternary `cond ? a : b`, dukungan di parser, AST, dan evaluator.
@@ -962,7 +965,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.5.1`: `switch` / `case` / `default` dengan Aturan `break` Ketat
 
-1. **Identitas Versi:** `v0.5.1` | Fase 4 | `[Planned]` | Dependensi: `v0.5.0`.
+1. **Identitas Versi:** `v0.5.1` | Fase 4 | `[Done]` | Dependensi: `v0.5.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menyediakan statement `switch` yang jelas dan aman dari bug fallthrough tak sengaja.
    - In Scope: `switch (expr) { case <lit>: ... break; default: ... }`, aturan tipe diskret yang diizinkan (`int`, `char`, `string`, `bool`), deteksi duplicate `case`, larangan fallthrough implisit (case non-kosong wajib ditutup `break` atau `return`/`throw`).
@@ -1042,7 +1045,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.5.2`: Loop `for`, `while`, `do-while`, `break`, `continue` & Guard Iterasi
 
-1. **Identitas Versi:** `v0.5.2` | Fase 4 | `[Planned]` | Dependensi: `v0.5.1`.
+1. **Identitas Versi:** `v0.5.2` | Fase 4 | `[Done]` | Dependensi: `v0.5.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: melengkapi kontrol alur iteratif dengan ketiga jenis loop standar (`for`, `while`, `do-while`), dukungan `break`/`continue`, serta guard batas iterasi untuk mencegah hang saat debugging.
    - In Scope: `while (cond) stmt`, `do stmt while (cond);`, `for (init; cond; update) stmt`, `break;`, `continue;`, flag opsional `--max-steps <N>`.
@@ -1113,7 +1116,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.6.0`: Deklarasi Fungsi (`fn`), Parameter, `return`, Rekursi & Stack Trace
 
-1. **Identitas Versi:** `v0.6.0` | Fase 5 | `[Planned]` | Dependensi: `v0.5.2`.
+1. **Identitas Versi:** `v0.6.0` | Fase 5 | `[Done]` | Dependensi: `v0.5.2`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengaktifkan modularisasi logika dalam file `.zvk` lewat fungsi bertipe, rekursi dengan batas kedalaman call stack, serta stack trace ASCII saat runtime error terjadi.
    - In Scope: `fn nama(p: tipe, ...) -> tipe { ... }`, `return [expr];`, fungsi rekursif, `CTRL_RETURN`, `CallFrame` stack trace (`MAX_CALL_DEPTH = 256`).
@@ -1181,7 +1184,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.6.1`: Koleksi `array` (List Dinamis), Indexing & Bounds Check
 
-1. **Identitas Versi:** `v0.6.1` | Fase 5 | `[Planned]` | Dependensi: `v0.6.0`.
+1. **Identitas Versi:** `v0.6.1` | Fase 5 | `[Done]` | Dependensi: `v0.6.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menyediakan tipe koleksi berurut dinamis `array` dengan literal `[...]`, akses/ubah lewat indeks `a[i]`, bounds checking ketat, dan helper dasar.
    - In Scope: `TYPE_ARRAY`, struct `ZArray`, literal `[e1, e2]`, indexing `a[i]` dan `a[i] = v`, fungsi `len(a)`, `push(a, v)`, `pop(a)`.
@@ -1241,7 +1244,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.6.2`: Koleksi `map` (Dict String ke Value) & Iterasi Key-Value
 
-1. **Identitas Versi:** `v0.6.2` | Fase 5 | `[Planned]` | Dependensi: `v0.6.1`.
+1. **Identitas Versi:** `v0.6.2` | Fase 5 | `[Done]` | Dependensi: `v0.6.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menyediakan struktur pasangan key-value `map` (key bertipe `string`) sebagai fondasi data terstruktur dan JSON di Fase 6.
    - In Scope: `TYPE_MAP`, struct `ZMap`, literal `{"k": v}`, akses/ubah `m["k"]`, fungsi `has(m, k)`, `keys(m)`, `remove(m, k)`, `len(m)`.
@@ -1300,7 +1303,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.7.0`: Built-in Stdlib Awal (`str_*`, `math_*`, Konversi Tipe)
 
-1. **Identitas Versi:** `v0.7.0` | Fase 5 | `[Planned]` | Dependensi: `v0.6.2`.
+1. **Identitas Versi:** `v0.7.0` | Fase 5 | `[Done]` | Dependensi: `v0.6.2`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menambahkan fungsi built-in esensial untuk manipulasi string, matematika dasar (`-lm`), dan konversi tipe aman agar program terminal praktis dapat ditulis tanpa boilerplate panjang.
    - In Scope: `str_len`, `str_upper`, `str_lower`, `str_trim`, `str_contains`, `str_split`, `math_abs`, `math_sqrt`, `math_pow`, `math_floor`, `math_ceil`, `to_string`, `to_int`, `to_float`.
@@ -1353,7 +1356,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.7.1`: Penanganan Error Terstruktur (`try` / `catch` / `finally` / `throw`)
 
-1. **Identitas Versi:** `v0.7.1` | Fase 5 | `[Planned]` | Dependensi: `v0.7.0`.
+1. **Identitas Versi:** `v0.7.1` | Fase 5 | `[Done]` | Dependensi: `v0.7.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memungkinkan program `.zvk` menangkap dan memulihkan error runtime/type/I/O secara eksplisit tanpa langsung mematikan proses.
    - In Scope: `try { ... } catch (e) { ... } finally { ... }`, `throw expr;`, propagasi `CTRL_THROW` lintas fungsi dengan stack unwind aman, objek error `map` berisi `kind`, `message`, `line`.
@@ -1419,7 +1422,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.8.0`: Import/Module Antar File `.zvk` & Deteksi Circular Import
 
-1. **Identitas Versi:** `v0.8.0` | Fase 6 | `[Planned]` | Dependensi: `v0.7.1`.
+1. **Identitas Versi:** `v0.8.0` | Fase 6 | `[Done]` | Dependensi: `v0.7.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memecah program `.zvk` ke banyak file dengan `import "./helper.zvk";`, resolusi path relatif terhadap file pengimpor, caching module, dan pencegahan circular import.
    - In Scope: `include/module.h`, `src/module.c`, `AST_IMPORT`, deteksi siklus import (`IMPORT_LOADING` -> error).
@@ -1469,7 +1472,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.8.1`: File I/O Lokal Terbatas (`fs_read`, `fs_write`, `fs_append`, `fs_exists`)
 
-1. **Identitas Versi:** `v0.8.1` | Fase 6 | `[Planned]` | Dependensi: `v0.8.0`.
+1. **Identitas Versi:** `v0.8.1` | Fase 6 | `[Done]` | Dependensi: `v0.8.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memungkinkan skrip `.zvk` membaca dan menulis file lokal secara aman dengan batas ukuran dan error kategori `IO`.
    - In Scope: `fs_read(path)`, `fs_write(path, content)`, `fs_append(path, content)`, `fs_exists(path)`.
@@ -1520,7 +1523,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.8.2`: `struct`, Inisialisasi Field & Method Ringan
 
-1. **Identitas Versi:** `v0.8.2` | Fase 6 | `[Planned]` | Dependensi: `v0.8.1`.
+1. **Identitas Versi:** `v0.8.2` | Fase 6 | `[Done]` | Dependensi: `v0.8.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menambahkan tipe data terstruktur `struct` dengan field bertipe, akses titik (`obj.field`), dan method ringan (`self`) tanpa kompleksitas penuh pewarisan OOP.
    - In Scope: `struct Nama { field: tipe; fn method(self, ...) { ... } }`, literal inisialisasi `Nama { field: expr }`, akses & mutasi field, pemanggilan method `obj.method(...)`.
@@ -1581,7 +1584,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.9.0`: Parser & Serializer JSON Murni C11
 
-1. **Identitas Versi:** `v0.9.0` | Fase 6 | `[Planned]` | Dependensi: `v0.8.2`.
+1. **Identitas Versi:** `v0.9.0` | Fase 6 | `[Done]` | Dependensi: `v0.8.2`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengganti pendekatan raw slice dari prototype HTTP lama dengan engine JSON RFC 8259 murni C11 (`json_parse` dan `json_stringify`) yang terhubung langsung ke `ZValue` (`map`, `array`, `string`, `int`, `float`, `bool`, `null`).
    - In Scope: `include/json.h`, `src/json_parse.c`, `src/json_write.c`, escape lengkap (`\"`, `\\`, `\b`, `\f`, `\n`, `\r`, `\t`), built-in `json_parse(s)` dan `json_stringify(v)`.
@@ -1636,7 +1639,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v0.9.1`: Audit Manajemen Memori & Uji ASan/UBSan + Valgrind Menyeluruh
 
-1. **Identitas Versi:** `v0.9.1` | Fase 6 | `[Planned]` | Dependensi: `v0.9.0`.
+1. **Identitas Versi:** `v0.9.1` | Fase 6 | `[Done]` | Dependensi: `v0.9.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memastikan seluruh subsystem Fase 0 sampai Fase 6 bebas memory leak, use-after-free, signed overflow, dan undefined behavior sebelum mengunci `v1.0.0`.
    - In Scope: `include/arena.h`, `src/arena.c` (arena allocator opsional untuk alokasi sementara AST/scratch), audit cleanup di `src/main.c` dan `src/repl.c`, script `tests/run_all_sanitizers.sh`.
@@ -1681,7 +1684,7 @@ Hasil audit langsung repo `~/my-lang` saat ini:
 
 ### `v1.0.0`: Grammar EBNF Terkunci, Suite Regresi E2E & Referensi Bahasa
 
-1. **Identitas Versi:** `v1.0.0` | Fase 7 | `[Planned]` | Dependensi: `v0.9.1`.
+1. **Identitas Versi:** `v1.0.0` | Fase 7 | `[Done]` | Dependensi: `v0.9.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengunci spesifikasi bahasa inti Zevqir untuk penggunaan terminal dan REPL (`v1.0`), lengkap dengan suite regresi end-to-end, benchmark awal di WSL2, dan dokumentasi referensi.
    - In Scope: `docs/LANGUAGE_SPEC.md` (EBNF lengkap), `docs/BENCHMARKS.md` (hasil nyata WSL2 Debian 13, bukan angka tebakan), `tests/test_e2e_v1.sh`, `examples/calculator_cli.zvk` (program terminal lengkap memakai input, `switch`, loop, fungsi, `try`/`catch`), pembaruan `README.md` dan `CHANGELOG.md`.
@@ -1736,7 +1739,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.1.0`: Socket TCP POSIX & Parser Request HTTP/1.1 (`Content-Length` Penuh)
 
-1. **Identitas Versi:** `v1.1.0` | Fase 8 | `[Planned]` | Dependensi: `v1.0.0`.
+1. **Identitas Versi:** `v1.1.0` | Fase 8 | `[Done]` | Dependensi: `v1.0.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: membangun lapisan TCP socket POSIX dan parser HTTP/1.1 yang menggantikan `read()` tunggal 4096 byte dari prototype `v0.6.4` dengan pembacaan header + body penuh berbasis `Content-Length`.
    - In Scope: `include/http_parse.h`, `src/http_parse.c`, `include/http_sock.h`, `src/http_sock.c`, batas ukuran header (16 KiB) dan body (4 MiB), `SO_REUSEADDR`.
@@ -1785,7 +1788,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.2.0`: Integrasi Handler `.zvk` ke Router HTTP & Method
 
-1. **Identitas Versi:** `v1.2.0` | Fase 8 | `[Planned]` | Dependensi: `v1.1.0`.
+1. **Identitas Versi:** `v1.2.0` | Fase 8 | `[Done]` | Dependensi: `v1.1.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengaktifkan built-in server HTTP di bahasa `.zvk` (`http_route`, `http_serve`) sehingga handler setiap route adalah fungsi `.zvk` asli yang dapat menjalankan logika penuh.
    - In Scope: `include/http_server.h`, `src/http_server.c`, built-in `http_route(method, path, handler_name)`, `http_serve(port)`, dispatch `GET`/`POST`/`PUT`/`DELETE`/`PATCH`, objek `req` (`method`, `path`, `raw_body`) bertipe `ZMap`.
@@ -1842,7 +1845,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.3.0`: Parameter Path (`:id`), Query String, Status Code Kustom & Header
 
-1. **Identitas Versi:** `v1.3.0` | Fase 8 | `[Planned]` | Dependensi: `v1.2.0`.
+1. **Identitas Versi:** `v1.3.0` | Fase 8 | `[Done]` | Dependensi: `v1.2.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mendukung routing REST lengkap dengan parameter dinamis `:id`, parsing query string menjadi `ZMap`, custom status code (`201`, `204`, `400`, `401`, `403`, `404`, `405`, `500`), serta custom response headers dan `Allow` unik.
    - In Scope: `include/http_router.h`, `src/http_router.c`, pengayaan objek `req` (`params`, `query`) dan return `map` opsional (`status`, `headers`, `body`).
@@ -1894,7 +1897,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.4.0`: Middleware Pipeline, Logging ASCII & Endpoint `/_debug`
 
-1. **Identitas Versi:** `v1.4.0` | Fase 8 | `[Planned]` | Dependensi: `v1.3.0`.
+1. **Identitas Versi:** `v1.4.0` | Fase 8 | `[Partial]` | Dependensi: `v1.3.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memindahkan fitur logging ASCII dan `/_debug` dari `legacy/http-v0.6.4` dengan mekanisme keamanan eksplisit (aktif hanya saat flag `--debug`), serta menambahkan hook middleware `before`/`after`.
    - In Scope: `include/http_log.h`, `src/http_log.c`, built-in `http_use_before(fn)` / `http_use_after(fn)`, endpoint `/_debug` hanya aktif bila `--debug` diberikan di CLI.
@@ -1940,7 +1943,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.5.0`: Body JSON Terintegrasi, `json_escape` & Graceful Shutdown
 
-1. **Identitas Versi:** `v1.5.0` | Fase 8 | `[Planned]` | Dependensi: `v1.4.0`.
+1. **Identitas Versi:** `v1.5.0` | Fase 8 | `[Done]` | Dependensi: `v1.4.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menghubungkan JSON engine `v0.9.0` langsung ke body request/response HTTP dan menambahkan penanganan sinyal `SIGINT`/`SIGTERM` untuk penutupan socket bersih tanpa leak.
    - In Scope: auto-parse `req["json"]` bila `Content-Type: application/json`, serialisasi aman dengan `json_stringify()`, signal handler `SIGINT`/`SIGTERM` (`sig_atomic_t`), cleanup penuh `HttpServer` + `ModuleCache` + `EvalContext` saat shutdown.
@@ -1987,7 +1990,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.6.0`: Konfigurasi Environment (`.env` & `env_get`)
 
-1. **Identitas Versi:** `v1.6.0` | Fase 9 | `[Planned]` | Dependensi: `v1.5.0`.
+1. **Identitas Versi:** `v1.6.0` | Fase 9 | `[Done]` | Dependensi: `v1.5.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mendukung konfigurasi port, host, dan mode server lewat file `.env` dan environment variable OS tanpa hardcoded secret di `.zvk`.
    - In Scope: `include/dotenv.h`, `src/dotenv.c`, built-in `env_load(path)` dan `env_get(key, default_val)`.
@@ -2035,7 +2038,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.7.0`: Test Runner Bawaan (`zevqir test`), `check` & `fmt` Dasar
 
-1. **Identitas Versi:** `v1.7.0` | Fase 9 | `[Planned]` | Dependensi: `v1.6.0`.
+1. **Identitas Versi:** `v1.7.0` | Fase 9 | `[Done]` | Dependensi: `v1.6.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memudahkan pengujian dan pemeriksaan kualitas kode `.zvk` langsung lewat CLI tanpa skrip eksternal.
    - In Scope: built-in `assert(cond, msg)`, subcommand `zevqir check <file.zvk>` (parse + validasi tanpa eksekusi), `zevqir test <file.zvk>` (menjalankan semua fungsi berawalan `test_`), `zevqir fmt <file.zvk>` (indentasi blok 2 spasi dari AST/token).
@@ -2083,7 +2086,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.8.0`: Non-Blocking I/O Loop (`epoll`) & Worker Konkurensi Terbatas
 
-1. **Identitas Versi:** `v1.8.0` | Fase 9 | `[Planned]` | Dependensi: `v1.7.0`.
+1. **Identitas Versi:** `v1.8.0` | Fase 9 | `[Partial]` | Dependensi: `v1.7.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: meningkatkan throughput HTTP server dari blocking `accept()` tunggal ke I/O multiplexing `epoll()` Linux dengan batas koneksi dan timeout idle agar satu klien lambat tidak memblokir klien lain.
    - In Scope: `include/http_loop.h`, `src/http_loop.c`, `epoll_create1`/`epoll_ctl`/`epoll_wait`, `O_NONBLOCK`, idle timeout 5 detik, batas koneksi simultan (default 256).
@@ -2127,7 +2130,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.9.0`: Compiler & Bytecode VM Stack-Based (`.zbc`)
 
-1. **Identitas Versi:** `v1.9.0` | Fase 9 | `[Planned]` | Dependensi: `v1.8.0`.
+1. **Identitas Versi:** `v1.9.0` | Fase 9 | `[Partial]` | Dependensi: `v1.8.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: merancang ulang `vm/` dari nol (menggantikan prototipe stale di `legacy/http-v0.6.4`) untuk mengkompilasi AST inti menjadi bytecode stack-based dan membandingkan performa terhadap tree-walk evaluator.
    - In Scope: `include/bytecode.h`, `src/bc_compiler.c`, `include/vm.h`, `src/vm.c`, serialisasi file `.zbc` dengan magic header + versi, flag `--vm` untuk menjalankan melalui VM.
@@ -2171,7 +2174,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v2.0.0`: Hardening Keamanan HTTP/Parser & Rilis Stabil Bahasa Umum + Runtime Backend
 
-1. **Identitas Versi:** `v2.0.0` | Fase 9 | `[Planned]` | Dependensi: `v1.9.0`.
+1. **Identitas Versi:** `v2.0.0` | Fase 9 | `[Done]` | Dependensi: `v1.9.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengaudit keamanan seluruh parser (`.zvk`, JSON, HTTP) dan merilis Zevqir `v2.0.0` sebagai bahasa pemrograman terminal/interaktif sekaligus runtime backend yang terverifikasi end-to-end di WSL2 Debian 13.
    - In Scope: corpus fuzz/negative input (`tests/fuzz_inputs/`), batas resource lengkap (nesting depth, header count, body size, file size, max steps), dokumentasi `docs/SECURITY.md` dan pembaruan `README.md` / `CHANGELOG.md` / `docs/LANGUAGE_SPEC.md`, soak test HTTP.
