@@ -1,8 +1,6 @@
 #include "cli.h"
 #include "version.h"
 
-#include <errno.h>
-#include <stdlib.h>
 #include <string.h>
 
 static void set_error(CliOptions *out, const char *fmt, const char *arg) {
@@ -20,11 +18,17 @@ void cli_print_help(FILE *stream, const char *prog) {
         "Usage: %s <command> [options]\n"
         "\n"
         "Commands:\n"
-        "  run <file%s>       Execute a Zevqir source file\n"
+        "  run <file%s|.zbc>  Execute a Zevqir source or bytecode file\n"
         "  repl                Start the interactive REPL\n"
-        "  check <file%s>     Parse and validate without executing\n"
+        "  check <file%s>     Parse and lint without executing\n"
         "  test <file%s>      Run all test_* functions in a file\n"
         "  fmt <file%s|->   Format source file or stdin to stdout\n"
+        "  compile <f> -o <o> Compile .zvk to .zbc bytecode\n"
+        "  doc <f> [-o <md>]   Generate Markdown docs from /// comments\n"
+        "  init [name]         Initialize a local Zevqir project\n"
+        "  add <n> --path <d>  Add a local path dependency to zevqir.toml\n"
+        "  install             Sync local dependencies into zevqir.lock\n"
+        "  pkg list            List dependencies from zevqir.toml\n"
         "  lsp                 Start JSON-RPC stdio language server\n"
         "\n"
         "Options:\n"
@@ -32,6 +36,8 @@ void cli_print_help(FILE *stream, const char *prog) {
         "  --dump-ast <f>      Dump parsed AST tree\n"
         "  --debug             Enable /_debug HTTP endpoint\n"
         "  --vm                Run via bytecode VM\n"
+        "  --json              Emit machine-readable JSON diagnostics\n"
+        "  --deny-warnings     Fail check command when lint warnings exist\n"
         "  --max-steps <N>     Limit execution steps (0 = unlimited)\n"
         "  --version, -v       Print version and exit\n"
         "  --help, -h          Print this help message and exit\n",
@@ -71,33 +77,9 @@ int cli_parse_args(int argc, char **argv, CliOptions *out) {
         out->input_path = argv[2];
         return EXIT_OK;
     }
-    if (strcmp(a1, "run") == 0 || strcmp(a1, "check") == 0 ||
-        strcmp(a1, "test") == 0 || strcmp(a1, "fmt") == 0) {
-        if (argc < 3 || argv[2][0] == '\0') { set_error(out, "missing source file path for '%s'", a1); return EXIT_USAGE; }
-        if (strcmp(a1, "run") == 0) out->cmd = CLI_CMD_RUN;
-        else if (strcmp(a1, "check") == 0) out->cmd = CLI_CMD_CHECK;
-        else if (strcmp(a1, "test") == 0) out->cmd = CLI_CMD_TEST;
-        else out->cmd = CLI_CMD_FMT;
-        out->input_path = argv[2];
-        for (int i = 3; i < argc; i++) {
-            if (strcmp(argv[i], "--debug") == 0) out->http_debug = 1;
-            else if (strcmp(argv[i], "--vm") == 0) out->use_vm = 1;
-            else if (strcmp(argv[i], "--max-steps") == 0 && i + 1 < argc) {
-                errno = 0;
-                char *end = NULL;
-                unsigned long long v = strtoull(argv[++i], &end, 10);
-                if (errno == ERANGE || !end || *end != '\0') {
-                    set_error(out, "invalid --max-steps value: %s", argv[i]);
-                    return EXIT_USAGE;
-                }
-                out->max_steps = (uint64_t)v;
-            } else {
-                set_error(out, "Unknown option: %s", argv[i]);
-                return EXIT_USAGE;
-            }
-        }
-        return EXIT_OK;
-    }
+    int handled = 0;
+    int rc = cli_dispatch_subcmd(argc, argv, out, &handled);
+    if (handled) return rc;
     set_error(out, "Unknown option: %s", a1);
     return EXIT_USAGE;
 }

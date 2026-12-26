@@ -56,7 +56,17 @@ int builtin_dispatch(EvalContext *ctx, const char *name, const ZValue *args, siz
     if (handled) return rc;
     rc = builtin_fs_call(ctx, name, args, argc, &handled, out, err, line, col);
     if (handled) return rc;
+    rc = builtin_time_call(ctx, name, args, argc, &handled, out, err, line, col);
+    if (handled) return rc;
+    rc = builtin_path_call(ctx, name, args, argc, &handled, out, err, line, col);
+    if (handled) return rc;
+    rc = builtin_match_call(ctx, name, args, argc, &handled, out, err, line, col);
+    if (handled) return rc;
     rc = builtin_http_call(ctx, name, args, argc, &handled, out, err, line, col);
+    if (handled) return rc;
+    rc = builtin_http_client_call(ctx, name, args, argc, &handled, out, err, line, col);
+    if (handled) return rc;
+    rc = builtin_db_call(ctx, name, args, argc, &handled, out, err, line, col);
     if (handled) return rc;
 
     diag_set(err, DIAG_RUNTIME, ctx->current_file, line, col, "unknown function '%s'", name);
