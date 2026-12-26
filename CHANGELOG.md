@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.1
+- Portabilitas Windows native (`#ifdef _WIN32`): `_fullpath`/pemisah path Windows di `src/eval_fn.c`, Winsock2 penuh (`WSAStartup`/`WSACleanup`, `send`/`recv`, `closesocket`, `QueryPerformanceCounter`) di `src/http_server.c`, dan mode binary stdio di `src/lsp.c`.
+- Target `make windows` standalone (`x86_64-w64-mingw32-gcc -static -lws2_32 -lm`) tanpa ketergantungan DLL MinGW.
+- Installer GUI Windows Inno Setup (`installer/zevqir.iss`) dengan `ChangesEnvironment=yes`, cek duplikat `PATH` aman (`REG_EXPAND_SZ`), ikon `.zvk` (`assets/zevqir-icon.ico`), dan klik kanan `Run with Zevqir` (`cmd.exe /k`) tanpa membajak asosiasi klik 2x editor.
+- Workflow rilis otomatis `.github/workflows/release.yml` (tarball Linux + `scripts/install.sh`, installer Windows, dan `SHA256SUMS.txt`).
+
 ## v2.0.0
 - Fase 0-1: diagnostik ASCII (`diag`), file loader 16 MiB, lexer `line:col` (`//`, `/* */`), `--dump-tokens`, parser recursive-descent, AST, `--dump-ast`.
 - Fase 2: sistem tipe (`int`, `float`, `bool`, `char`, `string`, `null`, `void`), `let`/`const`, lexical scope, casting `as`, operator aritmatika (overflow-safe `int64_t`), relasi, logika short-circuit, unary, compound assignment.

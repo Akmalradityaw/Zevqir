@@ -221,11 +221,17 @@ static int jp_parse_value(JsonParser *p, ZValue *out) {
         if (rc == 0) { *out = value_string(s, n); free(s); }
     } else if (c == '-' || isdigit((unsigned char)c)) rc = jp_parse_number(p, out);
     else if (p->pos + 4 <= p->len && memcmp(p->src + p->pos, "true", 4) == 0) {
-        for (int i = 0; i < 4; i++) jp_adv(p); *out = value_bool(1); rc = 0;
+        for (int i = 0; i < 4; i++) jp_adv(p);
+        *out = value_bool(1);
+        rc = 0;
     } else if (p->pos + 5 <= p->len && memcmp(p->src + p->pos, "false", 5) == 0) {
-        for (int i = 0; i < 5; i++) jp_adv(p); *out = value_bool(0); rc = 0;
+        for (int i = 0; i < 5; i++) jp_adv(p);
+        *out = value_bool(0);
+        rc = 0;
     } else if (p->pos + 4 <= p->len && memcmp(p->src + p->pos, "null", 4) == 0) {
-        for (int i = 0; i < 4; i++) jp_adv(p); *out = value_null(); rc = 0;
+        for (int i = 0; i < 4; i++) jp_adv(p);
+        *out = value_null();
+        rc = 0;
     } else {
         diag_set(p->err, DIAG_SYNTAX, "<json>", p->line, p->col, "unexpected character in JSON");
     }
