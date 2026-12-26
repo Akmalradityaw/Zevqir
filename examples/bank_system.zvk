@@ -1,0 +1,188 @@
+// Simulasi ATM BANK BCA (port dari Java PT2_3 ke Zevqir .zvk)
+
+fn format_rp(amount: int) -> string {
+  let neg: bool = amount < 0;
+  let n: int = neg ? -amount : amount;
+  let s: string = to_string(n);
+  let len_s: int = str_len(s);
+  let out: string = "";
+
+  for (let i: int = 0; i < len_s; i += 1) {
+    if (i > 0 && (len_s - i) % 3 == 0) {
+      out = out + ".";
+    }
+    out = out + to_string(s[i]);
+  }
+  return (neg ? "-Rp. " : "Rp. ") + out + ",00";
+}
+
+fn nominal_menu(opsi: int) -> int {
+  switch (opsi) {
+    case 1:
+      return 100000;
+    case 2:
+      return 200000;
+    case 3:
+      return 300000;
+    case 4:
+      return 500000;
+    case 5:
+      return 1000000;
+    default:
+      return 0;
+  }
+}
+
+fn cetak_daftar_nominal() -> void {
+  println("============================");
+  println("  Pilihan Nominal");
+  println("============================");
+  println("-> 1. Rp. 100.000");
+  println("-> 2. Rp. 200.000");
+  println("-> 3. Rp. 300.000");
+  println("-> 4. Rp. 500.000");
+  println("-> 5. Rp. 1.000.000");
+  println("============================");
+}
+
+const VALID_PIN: int = 281020;
+const VALID_REKENING: int = 334620207;
+
+let saldo: int = 500000000;
+let last_tarik: int = 0;
+let last_tf: int = 0;
+let proses: int = 0;
+
+try {
+  println("========== ATM ==========");
+  println("     SELAMAT DATANG      ");
+  println("        BANK BCA         ");
+  println("=========================");
+  println("SILAHKAN MASUKKAN PIN ANDA");
+  let pin: int = readInt("-> ");
+
+  if (pin == VALID_PIN) {
+    do {
+      println("============================");
+      println("  Pilihan Menu");
+      println("-> 1. INFO SALDO");
+      println("-> 2. PENARIKAN");
+      println("-> 3. TRANSFER");
+      println("-> 4. TRANSAKSI LAIN (HISTORY)");
+      println("-> 5. KELUAR");
+      println("============================");
+      let option: int = readInt("OPTION -> ");
+      println("============================");
+
+      switch (option) {
+        case 1:
+          println("============================");
+          println("SALDO ANDA SAAT INI:", format_rp(saldo));
+          println("============================");
+          break;
+
+        case 2:
+          println("============================");
+          println("PENARIKAN UANG");
+          cetak_daftar_nominal();
+          let pilih_tarik: int = readInt("OPTION -> ");
+          let jumlah_tarik: int = nominal_menu(pilih_tarik);
+
+          if (jumlah_tarik == 0) {
+            println("Pilihan Anda Tidak Tersedia Di Dalam Menu");
+          } else {
+            println("Saldo Awal    :", format_rp(saldo));
+            println("Penarikan     :", format_rp(jumlah_tarik));
+
+            let pin_ok: bool = false;
+            for (let i: int = 0; i < 2; i += 1) {
+              let cek_pin: int = readInt("PIN ANDA -> ");
+              if (cek_pin == VALID_PIN) {
+                pin_ok = true;
+                break;
+              }
+            }
+
+            if (!pin_ok) {
+              println("-> PIN NOT MATCH. Transaksi Batal");
+            } else if (jumlah_tarik > saldo - 25000) {
+              println("-> SALDO TIDAK CUKUP : TRANSAKSI GAGAL !");
+            } else {
+              saldo -= jumlah_tarik;
+              last_tarik = jumlah_tarik;
+              println("Saldo Akhir   :", format_rp(saldo));
+              println("TRANSAKSI BERHASIL");
+            }
+          }
+          break;
+
+        case 3:
+          println("============================");
+          println("TRANSFER DANA KE BANK LAIN");
+          cetak_daftar_nominal();
+          let pilih_tf: int = readInt("OPTION -> ");
+          let no_rekening: int = readInt("Masukkan No Rekening -> ");
+          let jumlah_tf: int = nominal_menu(pilih_tf);
+
+          let pin_tf_ok: bool = false;
+          for (let i: int = 0; i < 2; i += 1) {
+            let cek_pin_tf: int = readInt("MASUKKAN PIN ANDA -> ");
+            if (cek_pin_tf == VALID_PIN) {
+              pin_tf_ok = true;
+              break;
+            }
+          }
+
+          if (jumlah_tf == 0) {
+            println("Pilihan Anda Tidak Tersedia Di Dalam Menu");
+          } else if (!pin_tf_ok) {
+            println("-> PIN NOT MATCH. TRANSAKSI BATAL");
+          } else if (jumlah_tf > saldo - 20000) {
+            println("-> SALDO TIDAK CUKUP UNTUK TRANSFER. TRANSAKSI BATAL");
+          } else if (no_rekening != VALID_REKENING) {
+            println("No Rekening Tidak Terdaftar. Transaksi Batal");
+          } else {
+            saldo -= jumlah_tf;
+            last_tf = jumlah_tf;
+            println("-> No Rekening     =", no_rekening);
+            println("-> Atas Nama       = Akmal Raditya Wijaya");
+            println("-> Jumlah Transfer =", format_rp(jumlah_tf));
+            println("-> Saldo Akhir     =", format_rp(saldo));
+            println("TRANSAKSI BERHASIL !");
+          }
+          break;
+
+        case 4:
+          println("=================================");
+          println("HISTORY TRANSAKSI");
+          println("=================================");
+          println("Transaksi Terakhir");
+          println("Penarikan Uang :", format_rp(last_tarik));
+          println("Transfer Uang  :", format_rp(last_tf));
+          println("Saldo Akhir    :", format_rp(saldo));
+          break;
+
+        default:
+          println("TERIMA KASIH TELAH MENGGUNAKAN BANK BCA");
+          break;
+      }
+
+      if (option == 5) {
+        proses = 2;
+      } else {
+        println("");
+        println("TEKAN 0 UNTUK KEMBALI KE MENU");
+        println("ATAU TEKAN 1 UNTUK MENGAKHIRI TRANSAKSI");
+        proses = readInt("->> ");
+        proses += 1;
+      }
+    } while (proses <= 1);
+
+    println("TERIMA KASIH TELAH MENGGUNAKAN BANK BCA");
+  } else {
+    println("PIN ANDA SALAH ! ATM ANDA DIBLOKIR.");
+    println("HUBUNGI KANTOR CABANG TERDEKAT atau CALL 085642760001");
+  }
+} catch (e) {
+  println("[ERR]", e["kind"], "-", e["message"]);
+}

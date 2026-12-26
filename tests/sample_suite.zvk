@@ -1,0 +1,30 @@
+fn add(a: int, b: int) -> int {
+  return a + b;
+}
+
+fn test_math_add() {
+  assert(add(2, 3) == 5, "2 + 3 should be 5");
+}
+
+fn test_switch_branch() {
+  let out: string = "";
+  let code: int = 2;
+  switch (code) {
+    case 1:
+      out = "one";
+      break;
+    case 2:
+      out = "two";
+      break;
+    default:
+      out = "other";
+      break;
+  }
+  assert(out == "two", "switch should select case 2");
+}
+
+fn test_json_roundtrip() {
+  let obj = json_parse("{\"ok\":true,\"n\":7}");
+  assert(obj["ok"] == true, "ok should be true");
+  assert(obj["n"] == 7, "n should be 7");
+}
