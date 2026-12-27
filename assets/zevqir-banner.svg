@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none" role="img" aria-label="Zevqir v3.0.0 (.zvk) - The Zero-Dependency C11 Systems Language">
+  <title>Zevqir v3.0.0 (.zvk)</title>
+  <defs>
+
+    <pattern id="bp-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#9BA5B8" stroke-width="0.6" stroke-opacity="0.09" />
+    </pattern>
+
+    <style>
+      .display { font-family: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif; }
+      .sans    { font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+      .mono    { font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+
+  <rect width="1200" height="630" fill="#0E1014" />
+  <rect width="1200" height="630" fill="url(#bp-grid)" />
+
+
+  <rect x="28" y="28" width="1144" height="574" rx="4" fill="none" stroke="#272D3B" stroke-width="1.5" />
+
+
+  <path d="M 28 56 L 28 28 L 56 28" fill="none" stroke="#F5A623" stroke-width="2" />
+  <path d="M 1144 28 L 1172 28 L 1172 56" fill="none" stroke="#F5A623" stroke-width="2" />
+  <path d="M 28 574 L 28 602 L 56 602" fill="none" stroke="#F5A623" stroke-width="2" />
+  <path d="M 1144 602 L 1172 602 L 1172 574" fill="none" stroke="#F5A623" stroke-width="2" />
+
+
+  <path d="M 1054 28 H 1066 M 1072 28 H 1084 M 1090 28 H 1102 M 1108 28 H 1120" stroke="#9BA5B8" stroke-width="1.5" stroke-opacity="0.3" />
+  <path d="M 80 602 H 92 M 98 602 H 110 M 116 602 H 128 M 134 602 H 146" stroke="#9BA5B8" stroke-width="1.5" stroke-opacity="0.3" />
+
+
+
+
+  <g transform="translate(88, 92)">
+    <rect x="5" y="5" width="92" height="92" rx="6" fill="#272D3B" />
+    <rect width="92" height="92" rx="6" fill="#161A22" stroke="#272D3B" stroke-width="1.5" />
+    <path d="M 1 18 L 1 1 L 18 1" fill="none" stroke="#F5A623" stroke-width="1.5" stroke-opacity="0.65" />
+    <g transform="translate(18, 18) scale(2.333)">
+      <path d="M1.5 2H4.5L7 4.5L4.5 7H1.5L4 4.5Z" fill="#F5A623" />
+      <path d="M8 2H22V6L10 17H22V22H2V18L14 7H8L10.5 4.5Z" fill="#F5A623" />
+    </g>
+    <rect x="106" y="34" width="6" height="2" fill="#272D3B" />
+    <rect x="106" y="46" width="14" height="2" fill="#F5A623" fill-opacity="0.6" />
+    <rect x="106" y="58" width="6" height="2" fill="#272D3B" />
+  </g>
+
+
+  <text x="88" y="294" class="display" font-size="82" font-weight="700" letter-spacing="-2.5" fill="#E8ECF4">ZEVQIR</text>
+
+  <g transform="translate(392, 232)">
+    <rect x="4" y="4" width="102" height="62" rx="4" fill="#272D3B" />
+    <rect width="102" height="62" rx="4" fill="#F5A623" />
+    <text x="51" y="41" text-anchor="middle" class="mono" font-size="28" font-weight="700" fill="#0E1014">.zvk</text>
+  </g>
+
+
+  <text x="88" y="342" class="sans" font-size="22.5" font-weight="500" fill="#9BA5B8">The Zero-Dependency C11 Systems Language</text>
+
+
+
+  <g transform="translate(88, 376)">
+    <rect width="84" height="36" rx="4" fill="#F5A623" />
+    <text x="42" y="23" text-anchor="middle" class="mono" font-size="14.5" font-weight="700" fill="#0E1014">v3.0.0</text>
+
+    <rect x="96" width="108" height="36" rx="4" fill="#161A22" stroke="#272D3B" stroke-width="1.25" />
+    <text x="150" y="23" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#E8ECF4">C11 Core</text>
+
+    <rect x="216" width="134" height="36" rx="4" fill="#161A22" stroke="#272D3B" stroke-width="1.25" />
+    <text x="283" y="23" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#E8ECF4">Bytecode VM</text>
+  </g>
+
+
+  <g transform="translate(88, 424)">
+    <rect width="218" height="36" rx="4" fill="#161A22" stroke="#272D3B" stroke-width="1.25" />
+    <text x="109" y="23" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#E8ECF4">Non-Blocking HTTP/1.1</text>
+
+    <rect x="230" width="154" height="36" rx="4" fill="#161A22" stroke="#272D3B" stroke-width="1.25" />
+    <text x="307" y="23" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#E8ECF4">Built-in LSP v2</text>
+  </g>
+
+
+  <g transform="translate(88, 472)">
+    <rect width="166" height="36" rx="4" fill="#161A22" stroke="#272D3B" stroke-width="1.25" />
+    <text x="83" y="23" text-anchor="middle" class="mono" font-size="14" font-weight="500" fill="#E8ECF4">Package Manager</text>
+  </g>
+
+
+  <g transform="translate(88, 532)">
+    <rect width="214" height="36" rx="4" fill="#161A22" stroke="#272D3B" stroke-width="1.25" />
+    <g transform="translate(13, 9)" stroke="#F5A623" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="9" r="7.5" />
+      <path d="M1.5 9h15" />
+      <path d="M9 1.5a11.5 11.5 0 0 1 3.2 7.5 11.5 11.5 0 0 1-3.2 7.5 11.5 11.5 0 0 1-3.2-7.5 11.5 11.5 0 0 1 3.2-7.5z" />
+    </g>
+    <text x="41" y="23" class="mono" font-size="14" font-weight="500" fill="#E8ECF4">zevqir.netlify.app</text>
+  </g>
+
+
+
+
+  <g fill="#272D3B">
+    <circle cx="668" cy="116" r="4.5" />
+    <circle cx="686" cy="116" r="4.5" fill="#9BA5B8" fill-opacity="0.45" />
+    <circle cx="704" cy="116" r="4.5" />
+  </g>
+
+
+  <path d="M 946 156 L 976 112 L 1030 112" fill="none" stroke="#272D3B" stroke-width="2" />
+  <circle cx="1012" cy="112" r="8" fill="#0E1014" stroke="#9BA5B8" stroke-width="1.75" stroke-opacity="0.65" />
+  <path d="M 1020 112 L 1044 112" stroke="#F5A623" stroke-width="1.5" stroke-opacity="0.85" />
+
+
+  <g transform="translate(1044, 92)">
+    <rect x="3" y="3" width="76" height="40" rx="4" fill="#272D3B" />
+    <rect width="76" height="40" rx="4" fill="#161A22" stroke="#272D3B" stroke-width="1.25" />
+    <text x="38" y="26" text-anchor="middle" class="mono" font-size="17" font-weight="600" fill="#F5A623">.zbc</text>
+  </g>
+
+
+  <path d="M 608 386 H 578 V 496 L 620 538 H 660" fill="none" stroke="#272D3B" stroke-width="2" />
+  <circle cx="578" cy="396" r="5" fill="#0E1014" stroke="#9BA5B8" stroke-width="1.5" stroke-opacity="0.6" />
+  <g fill="#272D3B">
+    <rect x="676" y="528" width="44" height="4" rx="2" />
+    <rect x="676" y="538" width="28" height="4" rx="2" fill="#F5A623" fill-opacity="0.5" />
+    <rect x="676" y="548" width="36" height="4" rx="2" />
+  </g>
+
+
+  <g fill="#272D3B">
+    <circle cx="1064" cy="538" r="4" />
+    <circle cx="1082" cy="538" r="4" fill="#9BA5B8" fill-opacity="0.45" />
+    <circle cx="1100" cy="538" r="4" />
+  </g>
+
+
+  <g transform="translate(608, 156)">
+
+    <rect x="6" y="6" width="512" height="348" rx="5" fill="#272D3B" />
+
+
+    <rect width="512" height="348" rx="5" fill="#12161E" stroke="#272D3B" stroke-width="1.5" />
+
+
+    <path d="M 1 5 Q 1 1 5 1 H 507 Q 511 1 511 5 V 38 H 1 Z" fill="#1D222D" />
+    <line x1="0" y1="38" x2="512" y2="38" stroke="#272D3B" stroke-width="1.25" />
+
+
+    <circle cx="20" cy="19.5" r="5" fill="#F05454" />
+    <circle cx="38" cy="19.5" r="5" fill="#F5A623" />
+    <circle cx="56" cy="19.5" r="5" fill="#2ECC71" />
+
+
+    <text x="76" y="24" class="mono" font-size="12" fill="#9BA5B8">examples/api.zvk</text>
+    <text x="492" y="24" text-anchor="end" class="mono" font-size="11.5" fill="#F5A623">v3.0.0</text>
+
+
+    <g class="mono" font-size="14" transform="translate(24, 66)">
+      <text y="0" fill="#7F8BA3" font-style="italic">// Zevqir v3.0.0 non-blocking HTTP server</text>
+      <text y="32"><tspan fill="#F5A623">fn</tspan><tspan fill="#56C2D6"> health</tspan><tspan fill="#C5CEE0">(</tspan><tspan fill="#E8ECF4">req</tspan><tspan fill="#C5CEE0">) -&gt; </tspan><tspan fill="#B8A4F8">map</tspan><tspan fill="#C5CEE0"> {</tspan></text>
+      <text y="54" x="18"><tspan fill="#F5A623">return</tspan><tspan fill="#C5CEE0"> { </tspan><tspan fill="#7ED492">"ok"</tspan><tspan fill="#C5CEE0">: </tspan><tspan fill="#F29E74">true</tspan><tspan fill="#C5CEE0">, </tspan><tspan fill="#7ED492">"version"</tspan><tspan fill="#C5CEE0">: </tspan><tspan fill="#7ED492">"3.0.0"</tspan><tspan fill="#C5CEE0"> };</tspan></text>
+      <text y="76" fill="#C5CEE0">}</text>
+      <text y="108"><tspan fill="#F5A623">fn</tspan><tspan fill="#56C2D6"> get_user</tspan><tspan fill="#C5CEE0">(</tspan><tspan fill="#E8ECF4">req</tspan><tspan fill="#C5CEE0">) -&gt; </tspan><tspan fill="#B8A4F8">map</tspan><tspan fill="#C5CEE0"> {</tspan></text>
+      <text y="130" x="18"><tspan fill="#F5A623">let</tspan><tspan fill="#E8ECF4"> id: </tspan><tspan fill="#B8A4F8">string</tspan><tspan fill="#C5CEE0"> = req[</tspan><tspan fill="#7ED492">"params"</tspan><tspan fill="#C5CEE0">][</tspan><tspan fill="#7ED492">"id"</tspan><tspan fill="#C5CEE0">];</tspan></text>
+      <text y="152" x="18"><tspan fill="#F5A623">return</tspan><tspan fill="#C5CEE0"> { </tspan><tspan fill="#7ED492">"ok"</tspan><tspan fill="#C5CEE0">: </tspan><tspan fill="#F29E74">true</tspan><tspan fill="#C5CEE0">, </tspan><tspan fill="#7ED492">"id"</tspan><tspan fill="#C5CEE0">: id };</tspan></text>
+      <text y="174" fill="#C5CEE0">}</text>
+      <text y="206"><tspan fill="#56C2D6">http_route</tspan><tspan fill="#C5CEE0">(</tspan><tspan fill="#7ED492">"GET"</tspan><tspan fill="#C5CEE0">, </tspan><tspan fill="#7ED492">"/users/:id"</tspan><tspan fill="#C5CEE0">, </tspan><tspan fill="#7ED492">"get_user"</tspan><tspan fill="#C5CEE0">);</tspan></text>
+      <text y="228"><tspan fill="#56C2D6">http_serve</tspan><tspan fill="#C5CEE0">(</tspan><tspan fill="#F29E74">18080</tspan><tspan fill="#C5CEE0">);</tspan></text>
+    </g>
+
+
+    <line x1="0" y1="314" x2="512" y2="314" stroke="#272D3B" stroke-width="1" />
+    <text x="16" y="336" class="mono" font-size="11.5" fill="#9BA5B8">$ zevqir run examples/api.zvk</text>
+    <text x="496" y="336" text-anchor="end" class="mono" font-size="11.5" fill="#2ECC71">[OK] epoll / WSAPoll</text>
+  </g>
+</svg>
