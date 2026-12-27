@@ -1,0 +1,2798 @@
+<!DOCTYPE html>
+<html lang="id" class="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dokumentasi Zevqir v3.0.0 (.zvk) — Bahasa Pemrograman Sistem</title>
+<meta name="description" content="Dokumentasi resmi Zevqir v3.0.0: bahasa pemrograman C11 zero-dependency dengan dual engine tree-walk & bytecode VM, HTTP/1.1 non-blocking, dan 58 built-in.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M1.5 2H4.5L7 4.5L4.5 7H1.5L4 4.5Z' fill='%23F5A623'/%3E%3Cpath d='M8 2H22V6L10 17H22V22H2V18L14 7H8L10.5 4.5Z' fill='%23F5A623'/%3E%3C/svg%3E">
+<link rel="alternate icon" type="image/x-icon" href="assets/zevqir-icon.ico">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @custom-variant dark (&:where(.dark, .dark *));
+  @theme {
+    --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.52.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-bash.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-c.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-json.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-toml.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true });
+  }
+</script>
+
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('zevqir-theme');
+      if (t !== 'light') document.documentElement.classList.add('dark');
+    } catch(e) {
+      document.documentElement.classList.add('dark');
+    }
+  })();
+</script>
+
+<style>
+  :root {
+    --bg-canvas: #F8F9FB;
+    --bg-surface: #FFFFFF;
+    --bg-surface-alt: #EEF1F6;
+    --bg-code: #F1F4F8;
+    --border-subtle: #D5DCE6;
+    --text-primary: #141821;
+    --text-muted: #4B5568;
+    --accent-fill: #D9820B;
+    --accent-hover: #C27208;
+    --accent-text: #945200;
+    --accent-ink: #141821;
+    --status-ok: #157A42;
+    --status-err: #C92A2A;
+    --status-info: #1C64B8;
+
+    --tok-keyword: #945200;
+    --tok-builtin: #0E6B7D;
+    --tok-string:  #1B6E3A;
+    --tok-number:  #A83B18;
+    --tok-type:    #5236B0;
+    --tok-comment: #576275;
+    --tok-op:      #232A38;
+  }
+  .dark {
+    --bg-canvas: #0E1014;
+    --bg-surface: #161A22;
+    --bg-surface-alt: #1D222D;
+    --bg-code: #12161E;
+    --border-subtle: #272D3B;
+    --text-primary: #E8ECF4;
+    --text-muted: #9BA5B8;
+    --accent-fill: #F5A623;
+    --accent-hover: #FFB940;
+    --accent-text: #F5A623;
+    --accent-ink: #0E1014;
+    --status-ok: #2ECC71;
+    --status-err: #F05454;
+    --status-info: #4DA3FF;
+
+    --tok-keyword: #F5A623;
+    --tok-builtin: #56C2D6;
+    --tok-string:  #7ED492;
+    --tok-number:  #F29E74;
+    --tok-type:    #B8A4F8;
+    --tok-comment: #7F8BA3;
+    --tok-op:      #C5CEE0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-subtle) transparent;
+  }
+  body {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,h4,h5 {
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  *:focus-visible {
+    outline: 2px solid var(--accent-fill);
+    outline-offset: 2px;
+  }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
+
+  /* Inline code */
+  :not(pre) > code {
+    background: var(--bg-code);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.86em;
+  }
+
+  /* Prism token colors (no theme CSS loaded) */
+  .token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--tok-comment); font-style: italic; }
+  .token.punctuation { color: var(--tok-op); }
+  .token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol { color: var(--tok-number); }
+  .token.selector, .token.attr-name, .token.string, .token.char, .token.inserted { color: var(--tok-string); }
+  .token.operator, .token.entity, .token.url { color: var(--tok-op); }
+  .token.keyword, .token.atrule, .token.attr-value { color: var(--tok-keyword); }
+  .token.function, .token.class-name { color: var(--tok-builtin); }
+  .token.builtin { color: var(--tok-builtin); }
+  .token.type, .token.important { color: var(--tok-type); }
+  .token.deleted { color: var(--status-err); }
+
+  /* Code block container */
+  .code-block {
+    background: var(--bg-code);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .code-block .code-head {
+    background: var(--bg-surface-alt);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .code-block pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-primary);
+  }
+  .code-block .copy-btn {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: "JetBrains Mono", monospace;
+    transition: all 0.15s;
+  }
+  .code-block .copy-btn:hover {
+    background: var(--accent-fill);
+    color: var(--accent-ink);
+    border-color: var(--accent-fill);
+  }
+
+  /* Callouts */
+  .callout {
+    border: 1px solid var(--border-subtle);
+    border-left-width: 3px;
+    background: var(--bg-surface);
+    padding: 14px 16px;
+    border-radius: 3px;
+    margin: 18px 0;
+    font-size: 14.5px;
+  }
+  .callout-note { border-left-color: var(--status-info); }
+  .callout-tip  { border-left-color: var(--status-ok); }
+  .callout-warn { border-left-color: var(--accent-fill); }
+  .callout-sec  { border-left-color: var(--status-err); }
+  .callout .label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-right: 8px;
+  }
+  .callout-note .label { color: var(--status-info); }
+  .callout-tip  .label { color: var(--status-ok); }
+  .callout-warn .label { color: var(--accent-text); }
+  .callout-sec  .label { color: var(--status-err); }
+
+  /* Tables */
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .doc-table thead { background: var(--bg-surface-alt); }
+  .doc-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .doc-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+  .doc-table tr:last-child td { border-bottom: none; }
+  .doc-table tbody tr:hover { background: var(--bg-surface-alt); }
+
+  /* Sidebar nav active */
+  .nav-item { position: relative; }
+  .nav-item[data-current="true"] {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .nav-item[data-current="true"]::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 4px; bottom: 4px;
+    width: 2px;
+    background: var(--accent-fill);
+    border-radius: 1px;
+  }
+
+  /* Hero grid pattern (subtle blueprint motif on Welcome hero only) */
+  .hero-grid {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M 28 0 L 0 0 0 28' fill='none' stroke='%239BA5B8' stroke-width='0.5' stroke-opacity='0.2'/></svg>");
+    background-size: 28px 28px;
+  }
+
+  /* Hard offset shadow utility */
+  .hard-shadow { box-shadow: 4px 4px 0 var(--border-subtle); }
+  .hard-shadow-accent { box-shadow: 4px 4px 0 var(--accent-fill); }
+
+  /* Accordion */
+  details.nav-group > summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  details.nav-group > summary::-webkit-details-marker { display: none; }
+
+  /* Search modal */
+  #search-modal {
+    background: rgba(14, 16, 20, 0.85);
+  }
+
+  /* Global custom scrollbars (matches Zevqir theme, removes OS arrows & white tracks) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-subtle) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-fill);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* Tab pills */
+  .pill-btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    padding: 5px 11px;
+    border-radius: 3px;
+    font-size: 12.5px;
+    font-family: "JetBrains Mono", monospace;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .pill-btn:hover { background: var(--bg-surface-alt); color: var(--text-primary); }
+  .pill-btn[data-active="true"] {
+    background: var(--accent-fill);
+    color: var(--accent-ink);
+    border-color: var(--accent-fill);
+    font-weight: 600;
+  }
+
+  /* Tab bar (install & inspector tabs — no negative margin overflow) */
+  .tab-bar {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    padding: 10px 15px;
+    font-size: 13px;
+    font-family: "JetBrains Mono", monospace;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .tab-btn:hover { color: var(--text-primary); }
+  .tab-btn[data-active="true"] {
+    color: var(--accent-text);
+    border-bottom-color: var(--accent-fill);
+    font-weight: 600;
+  }
+
+  /* View transition toggle */
+  body[data-view="welcome"] #docs-shell { display: none; }
+  body[data-view="welcome"] #drawer-btn { display: none; }
+  body[data-view="docs"] #welcome-view { display: none; }
+
+  /* Mermaid SVG scaling */
+  .mermaid-slot {
+    display: flex;
+    justify-content: center;
+    min-height: 80px;
+  }
+  .mermaid-slot svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* REPL input */
+  .repl-line {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .repl-prompt {
+    color: var(--accent-text);
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 600;
+  }
+  .repl-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13.5px;
+    flex: 1;
+    padding: 0;
+  }
+
+  /* Section anchor */
+  .heading-anchor {
+    color: var(--text-muted);
+    text-decoration: none;
+    opacity: 0;
+    margin-left: 6px;
+    transition: opacity 0.15s;
+    font-weight: 400;
+  }
+  h2:hover .heading-anchor, h3:hover .heading-anchor { opacity: 1; }
+  .heading-anchor:hover { color: var(--accent-text); }
+
+  /* Version banner */
+  #version-banner {
+    background: var(--bg-surface-alt);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 8px 20px;
+    font-size: 12.5px;
+    font-family: "JetBrains Mono", monospace;
+    color: var(--text-muted);
+    display: none;
+  }
+  #version-banner[data-show="true"] { display: block; }
+
+  /* Mermaid container */
+  .mermaid-wrap {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 18px 0;
+  }
+
+  /* Prevent auto-highlight on file:// when Prism might not catch */
+  pre[class*="language-"] { background: transparent !important; margin: 0; }
+</style>
+</head>
+<body class="antialiased" data-view="welcome">
+
+<!-- ===================== TOP NAVBAR ===================== -->
+<header class="sticky top-0 z-40 h-14 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
+  <div class="flex items-center h-full px-4 lg:px-6 gap-4">
+
+    <!-- Mobile drawer button -->
+    <button id="drawer-btn" class="lg:hidden p-2 -ml-2 text-[var(--text-primary)]" aria-label="Buka menu navigasi">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+
+    <!-- Logo (returns to Welcome view) -->
+    <a href="#welcome" id="logo-home" class="flex items-center gap-2 shrink-0">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" role="img" aria-label="Zevqir .zvk icon">
+        <path d="M2 2H5L7.5 4.5L5 7H2L4.5 4.5Z" fill="var(--accent-fill)"/>
+        <path d="M7.5 2H22V6L10 17H22V22H2V18L14 7H7.5L10 4.5Z" fill="var(--accent-fill)"/>
+      </svg>
+      <span class="font-display font-bold text-[15px] tracking-tight text-[var(--text-primary)]">ZEVQIR</span>
+      <span class="font-mono text-[12px] text-[var(--accent-text)] hidden sm:inline">.zvk</span>
+    </a>
+
+    <!-- Version selector -->
+    <div class="relative">
+      <button id="version-btn" class="flex items-center gap-1 text-[12.5px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] px-2 py-1 rounded border border-transparent hover:border-[var(--border-subtle)]">
+        <span id="version-current">v3.0.0</span>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+      </button>
+      <div id="version-menu" class="hidden absolute left-0 top-full mt-1 w-64 max-h-80 overflow-y-auto custom-scroll bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded hard-shadow z-50">
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v3.0.0" data-note="">
+          <span>v3.0.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 bg-[var(--accent-fill)] text-[var(--accent-ink)] rounded font-bold">LATEST</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v3.0.0-rc.1" data-note="[NOTE] v3.0.0-rc.1: full v3 test suites dan release CI.">
+          <span>v3.0.0-rc.1</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">RC</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.9.0" data-note="[NOTE] v2.9.0: HTTP client (http_get/http_post), SQLite opsional, docgen, dan integrasi build v3.0.0.">
+          <span>v2.9.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Net/DB/Doc</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.8.0" data-note="[NOTE] v2.8.0: LSP v2 dengan buffer dinamis LspBuf dan semanticTokens/full.">
+          <span>v2.8.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">LSP v2</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.7.0" data-note="[NOTE] v2.7.0: scaffold adapter Rust WASM LSP Zed dan sinkronisasi grammar VS Code.">
+          <span>v2.7.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">IDE Ext</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.6.0" data-note="[NOTE] v2.6.0: package manager lokal dengan zevqir.toml, zevqir.lock, dan import pkg:.">
+          <span>v2.6.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Pkg Mgr</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.5.0" data-note="[NOTE] v2.5.0: linter statis (--json, --deny-warnings) dan buffer tetap Diagnostic.file[256].">
+          <span>v2.5.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Linter</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.4.0" data-note="[NOTE] v2.4.0: stdlib produktivitas (time, path, fs dir ops, glob/regex dengan step budget guard).">
+          <span>v2.4.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Stdlib</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.3.0" data-note="[NOTE] v2.3.0: lexical closure mutable (ZCell), bytecode VM penuh, dan format disk .zbc.">
+          <span>v2.3.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">VM .zbc</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.2.0" data-note="[NOTE] v2.2.0: event loop non-blocking epoll (Linux) dan WSAPoll (Windows).">
+          <span>v2.2.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">epoll</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.1.0" data-note="[NOTE] v2.1.0: middleware HTTP before/after, parsing header/cookie, CORS, dan guard CRLF.">
+          <span>v2.1.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Middleware</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.0.1" data-note="[NOTE] v2.0.1: binary Windows standalone (-static), installer Inno Setup, dan workflow release CI.">
+          <span>v2.0.1</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Win Installer</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.0.0" data-note="[NOTE] v2.0.0: core language, CLI/REPL, HTTP/1.1, LSP v1, dan ekstensi editor.">
+          <span>v2.0.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Release v2</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.0.0-rc.1" data-note="[NOTE] v2.0.0-rc.1: contoh .zvk terverifikasi dan 12-suite regresi E2E.">
+          <span>v2.0.0-rc.1</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">RC</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.0.0-beta.1" data-note="[NOTE] v2.0.0-beta.1: ikon .zvk serta ekstensi Zed dan VS Code.">
+          <span>v2.0.0-beta.1</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Beta</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v2.0.0-alpha.1" data-note="[NOTE] v2.0.0-alpha.1: build terkompilasi penuh dengan stdio LSP.">
+          <span>v2.0.0-alpha.1</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Alpha</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v1.5.0" data-note="[NOTE] v1.5.0: server HTTP/1.1, fmt/test runner, dan bytecode VM subset.">
+          <span>v1.5.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">HTTP/VM</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v1.0.0" data-note="[NOTE] v1.0.0: core language, stdlib, JSON, dan modul REPL.">
+          <span>v1.0.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Core</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v0.6.4" data-note="[NOTE] v0.6.4: snapshot prototype HTTP legacy dengan version.h terpusat.">
+          <span>v0.6.4</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Legacy</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v0.6.3-http-check" data-note="[NOTE] v0.6.3-http-check: bukti verifikasi prototype HTTP v0.6.3.">
+          <span>v0.6.3-http-check</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Legacy</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v0.6.2-http-check" data-note="[NOTE] v0.6.2-http-check: bukti verifikasi prototype HTTP v0.6.2.">
+          <span>v0.6.2-http-check</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Legacy</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v0.2.0-compiler" data-note="[NOTE] v0.2.0-compiler: lexer zero-copy dan parser .zvk awal.">
+          <span>v0.2.0-compiler</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Compiler</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v0.1.1" data-note="[NOTE] v0.1.1: parser argumen CLI, flag, dan exit code standar.">
+          <span>v0.1.1</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">CLI</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v0.1.0-bootstrap" data-note="[NOTE] v0.1.0-bootstrap: build system, version.h, .gitignore, dan task editor Zed.">
+          <span>v0.1.0-bootstrap</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Bootstrap</span>
+        </button>
+        <button class="version-opt w-full text-left px-3 py-2 text-[12.5px] font-mono hover:bg-[var(--bg-surface-alt)] flex items-center justify-between" data-version="v0.1.0" data-note="[NOTE] v0.1.0: struktur bootstrap C11, Makefile ketat, dan smoke test.">
+          <span>v0.1.0</span>
+          <span class="text-[10px] px-1.5 py-0.5 border border-[var(--border-subtle)] rounded">Init</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search trigger (desktop) -->
+    <button id="search-trigger" class="hidden md:flex items-center gap-2 ml-auto w-full max-w-md bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] rounded px-3 py-1.5 text-[13px] text-[var(--text-muted)] hover:border-[var(--accent-fill)] transition-colors">
+      <i data-lucide="search" class="w-4 h-4"></i>
+      <span class="flex-1 text-left">Cari dokumentasi, CLI, 58 built-in...</span>
+      <kbd class="text-[10px] font-mono border border-[var(--border-subtle)] rounded px-1.5 py-0.5 bg-[var(--bg-surface)]">Ctrl K</kbd>
+    </button>
+
+    <!-- Right nav links -->
+    <nav class="hidden xl:flex items-center gap-1 ml-2 text-[13px]">
+      <a href="#overview" class="px-2.5 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">Docs</a>
+      <a href="#language-spec" class="px-2.5 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">Spec</a>
+      <a href="#security" class="px-2.5 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">Security</a>
+      <a href="#changelog" class="px-2.5 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]">Releases</a>
+    </nav>
+
+    <!-- Theme toggle -->
+    <button id="theme-toggle" class="p-2 text-[var(--text-primary)] hover:bg-[var(--bg-surface-alt)] rounded" aria-label="Ganti mode terang/gelap">
+      <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+      <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+    </button>
+
+    <!-- GitHub -->
+    <a href="https://github.com/Akmalradityaw/Zevqir" target="_blank" rel="noopener" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 text-[13px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+      <i data-lucide="github" class="w-4 h-4"></i>
+      <span class="hidden lg:inline font-mono text-[12px]">Akmalradityaw/Zevqir</span>
+    </a>
+  </div>
+</header>
+
+<!-- Version banner -->
+<div id="version-banner"></div>
+
+<!-- ===================== WELCOME VIEW (DEFAULT LANDING) ===================== -->
+<section id="welcome-view" class="min-h-[calc(100vh-56px)] flex flex-col">
+  <div class="hero-grid border-b border-[var(--border-subtle)] flex-1">
+    <div class="max-w-[1160px] mx-auto px-5 md:px-8 py-14 md:py-20">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7">
+          <div class="flex flex-wrap gap-2 mb-6 font-mono text-[11px]">
+            <span class="px-2 py-1 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--accent-text)] font-semibold">v3.0.0</span>
+            <span class="px-2 py-1 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-muted)]">C11 ZERO-DEP CORE</span>
+            <span class="px-2 py-1 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-muted)]">LINUX + WINDOWS</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold leading-[1.06] tracking-tight mb-5 text-[var(--text-primary)]">
+            Bahasa sistem <span class="text-[var(--accent-text)]">ringan</span><br>
+            dengan <span class="text-[var(--accent-text)]">dual engine</span>.
+          </h1>
+
+          <p class="text-[16px] md:text-[17px] text-[var(--text-muted)] max-w-xl mb-8 leading-relaxed">
+            Zevqir (<code>.zvk</code>) dibangun dari nol memakai C11 murni tanpa runtime eksternal. Satu binary kecil untuk REPL terminal, bytecode VM <code>.zbc</code>, server HTTP/1.1 non-blocking, package manager lokal, hingga LSP v2.
+          </p>
+
+          <div class="flex flex-wrap gap-3 mb-10">
+            <a href="#overview" data-open-docs="overview" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--accent-fill)] text-[var(--accent-ink)] font-semibold text-[14px] rounded hard-shadow-accent hover:bg-[var(--accent-hover)] transition-colors">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              Buka Dokumentasi
+            </a>
+            <a href="#install" data-open-docs="install" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold text-[14px] rounded hover:border-[var(--accent-fill)] transition-colors">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Instal v3.0.0
+            </a>
+            <a href="https://github.com/Akmalradityaw/Zevqir" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] font-mono text-[13px] transition-colors">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              Source
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-3.5">
+              <div class="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">0</div>
+              <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">dep eksternal inti</div>
+            </div>
+            <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-3.5">
+              <div class="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">58</div>
+              <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">built-in fungsi</div>
+            </div>
+            <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-3.5">
+              <div class="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">28 B</div>
+              <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">header .zbc</div>
+            </div>
+            <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-3.5">
+              <div class="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">20/20</div>
+              <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">parity VM suite</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="code-block hard-shadow">
+            <div class="code-head">
+              <span>examples/api.zvk</span>
+              <button class="copy-btn" data-copy="welcome-api">Copy</button>
+            </div>
+            <pre><code class="language-zvk">fn health(req) -> map {
+  return {
+    "ok": true,
+    "engine": "Zevqir",
+    "version": "3.0.0"
+  };
+}
+
+fn get_user(req) -> map {
+  let uid: string = req["params"]["id"];
+  return {"ok": true, "id": uid};
+}
+
+http_route("GET", "/health", "health");
+http_route("GET", "/users/:id", "get_user");
+http_serve(18080);</code></pre>
+          </div>
+          <div class="mt-3 font-mono text-[12px] text-[var(--text-muted)] flex items-center justify-between px-1">
+            <span>$ zevqir run examples/api.zvk</span>
+            <span class="text-[var(--status-ok)]">[OK] epoll / WSAPoll</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 concise entry cards -->
+      <div class="grid md:grid-cols-3 gap-4 mt-14 pt-10 border-t border-[var(--border-subtle)]">
+        <a href="#dual-engine" data-open-docs="dual-engine" class="group bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-5 hover:border-[var(--accent-fill)] transition-colors">
+          <div class="font-mono text-[11px] text-[var(--accent-text)] mb-2">01 // RUNTIME</div>
+          <div class="font-display text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-[var(--accent-text)]">Tree-Walk &amp; Bytecode .zbc</div>
+          <p class="text-[14px] text-[var(--text-muted)] m-0">Iterasi cepat lewat evaluator AST atau kompilasi ke format biner <code>.zbc</code> (header 28B + CRC32 + RLE line map).</p>
+        </a>
+        <a href="#http" data-open-docs="http" class="group bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-5 hover:border-[var(--accent-fill)] transition-colors">
+          <div class="font-mono text-[11px] text-[var(--accent-text)] mb-2">02 // BACKEND</div>
+          <div class="font-display text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-[var(--accent-text)]">HTTP/1.1 Non-Blocking</div>
+          <p class="text-[14px] text-[var(--text-muted)] m-0">Loop <code>epoll</code> (Linux) &amp; <code>WSAPoll</code> (Windows), middleware <code>before</code>/<code>after</code>, CORS, CRLF guard, idle 5s.</p>
+        </a>
+        <a href="#cli" data-open-docs="cli" class="group bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-5 hover:border-[var(--accent-fill)] transition-colors">
+          <div class="font-mono text-[11px] text-[var(--accent-text)] mb-2">03 // TOOLING</div>
+          <div class="font-display text-lg font-semibold text-[var(--text-primary)] mb-1.5 group-hover:text-[var(--accent-text)]">All-in-One CLI &amp; LSP v2</div>
+          <p class="text-[14px] text-[var(--text-muted)] m-0">REPL, <code>check --json</code>, <code>test</code>, <code>fmt</code>, <code>doc</code>, package manager <code>zevqir.toml</code>, dan server JSON-RPC stdio.</p>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-[var(--border-subtle)] py-5 px-5 md:px-8 bg-[var(--bg-surface)]">
+    <div class="max-w-[1160px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12.5px] font-mono text-[var(--text-muted)]">
+      <div>Zevqir v3.0.0 - C11 zero-dependency core</div>
+      <div class="flex items-center gap-4">
+        <a href="#overview" data-open-docs="overview" class="hover:text-[var(--accent-text)]">Docs</a>
+        <a href="https://github.com/Akmalradityaw/Zevqir" target="_blank" rel="noopener" class="hover:text-[var(--accent-text)]">GitHub</a>
+        <a href="https://github.com/Akmalradityaw/Zevqir/releases" target="_blank" rel="noopener" class="hover:text-[var(--accent-text)]">Releases</a>
+      </div>
+    </div>
+  </footer>
+</section>
+
+<!-- ===================== DOCS SHELL (SINGLE LEFT SIDEBAR) ===================== -->
+<div id="docs-shell" class="flex">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside id="sidebar" class="fixed lg:sticky top-14 lg:top-14 left-0 z-30 w-[260px] h-[calc(100vh-56px)] bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] overflow-y-auto custom-scroll px-4 py-5 -translate-x-full lg:translate-x-0 transition-transform">
+
+    <nav class="space-y-5 text-[13.5px]">
+
+      <!-- 01 // PROLOGUE -->
+      <details class="nav-group" open>
+        <summary class="flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 hover:text-[var(--text-primary)]">
+          <span>01 // Prologue</span>
+          <i data-lucide="chevron-down" class="w-3 h-3"></i>
+        </summary>
+        <ul class="space-y-0.5 border-l border-[var(--border-subtle)] pl-3">
+          <li><a href="#overview" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="overview">Overview &amp; Mengapa Zevqir</a></li>
+          <li><a href="#changelog" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="changelog">Changelog v3.0.0</a></li>
+          <li><a href="#roadmap" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="roadmap">Roadmap v0.1 — v5.0</a></li>
+        </ul>
+      </details>
+
+      <!-- 02 // GETTING STARTED -->
+      <details class="nav-group" open>
+        <summary class="flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 hover:text-[var(--text-primary)]">
+          <span>02 // Getting Started</span>
+          <i data-lucide="chevron-down" class="w-3 h-3"></i>
+        </summary>
+        <ul class="space-y-0.5 border-l border-[var(--border-subtle)] pl-3">
+          <li><a href="#install" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="install">Instalasi (Windows/Linux/Source)</a></li>
+          <li><a href="#quickstart" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="quickstart">Quickstart &amp; REPL</a></li>
+          <li><a href="#packages" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="packages">Package Manager (zevqir.toml)</a></li>
+        </ul>
+      </details>
+
+      <!-- 03 // CORE LANGUAGE -->
+      <details class="nav-group" open>
+        <summary class="flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 hover:text-[var(--text-primary)]">
+          <span>03 // Core Language</span>
+          <i data-lucide="chevron-down" class="w-3 h-3"></i>
+        </summary>
+        <ul class="space-y-0.5 border-l border-[var(--border-subtle)] pl-3">
+          <li><a href="#language-spec" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="language-spec">Sintaks &amp; Tipe Data</a></li>
+          <li><a href="#control-flow" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="control-flow">Kontrol Alur &amp; Switch Ketat</a></li>
+          <li><a href="#functions" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="functions">Fungsi &amp; Lexical Closure</a></li>
+          <li><a href="#structs-errors" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="structs-errors">Struct &amp; Error Handling</a></li>
+          <li><a href="#builtins" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="builtins">Built-in Explorer (58 Fungsi)</a></li>
+        </ul>
+      </details>
+
+      <!-- 04 // RUNTIME & BACKEND -->
+      <details class="nav-group" open>
+        <summary class="flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 hover:text-[var(--text-primary)]">
+          <span>04 // Runtime &amp; Backend</span>
+          <i data-lucide="chevron-down" class="w-3 h-3"></i>
+        </summary>
+        <ul class="space-y-0.5 border-l border-[var(--border-subtle)] pl-3">
+          <li><a href="#dual-engine" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="dual-engine">Dual Engine &amp; Bytecode .zbc</a></li>
+          <li><a href="#http" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="http">HTTP/1.1 Non-Blocking &amp; Middleware</a></li>
+          <li><a href="#cli" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="cli">CLI Reference &amp; Exit Codes</a></li>
+        </ul>
+      </details>
+
+      <!-- 05 // INTERNALS & ECOSYSTEM -->
+      <details class="nav-group" open>
+        <summary class="flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 hover:text-[var(--text-primary)]">
+          <span>05 // Internals &amp; Ecosystem</span>
+          <i data-lucide="chevron-down" class="w-3 h-3"></i>
+        </summary>
+        <ul class="space-y-0.5 border-l border-[var(--border-subtle)] pl-3">
+          <li><a href="#architecture" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="architecture">Arsitektur Sistem</a></li>
+          <li><a href="#security" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="security">Keamanan &amp; Batas Resource</a></li>
+          <li><a href="#ecosystem" class="nav-item block px-2 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded" data-section="ecosystem">Ekstensi Editor (Zed, VS Code, LSP v2)</a></li>
+        </ul>
+      </details>
+
+      <div class="pt-4 mt-4 border-t border-[var(--border-subtle)] space-y-2">
+        <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">Build status v3.0.0</div>
+        <ul class="space-y-1 text-[11.5px] font-mono text-[var(--text-primary)]">
+          <li><span class="text-[var(--status-ok)]">[OK]</span> C11 -Werror -pedantic</li>
+          <li><span class="text-[var(--status-ok)]">[OK]</span> Valgrind 0 Leak</li>
+          <li><span class="text-[var(--status-ok)]">[OK]</span> 20/20 .zbc Parity</li>
+        </ul>
+        <button id="back-to-top" class="pt-2 w-full text-left text-[12px] font-mono text-[var(--text-muted)] hover:text-[var(--accent-text)] flex items-center gap-1.5">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+          Kembali ke atas
+        </button>
+      </div>
+
+    </nav>
+  </aside>
+
+  <!-- Sidebar overlay mobile -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-20 hidden lg:hidden"></div>
+
+  <!-- ===================== MAIN COLUMN ===================== -->
+  <main class="flex-1 min-w-0">
+    <div class="max-w-[960px] mx-auto px-5 lg:px-10 py-8 md:py-10">
+
+      <!-- CENTER CONTENT -->
+      <article id="content" class="max-w-[820px] min-w-0">
+      <!-- ============ OVERVIEW ============ -->
+      <section id="overview" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / prologue / overview</div>
+        <h2 class="font-display text-3xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          01 // Mengapa Zevqir Dibuat
+          <a href="#overview" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Zevqir dibuat untuk menguasai penuh mekanisme internal sebuah bahasa pemrograman: <em>lexer</em>, <em>parser</em>, <em>AST</em>, evaluator, kompilator bytecode, hingga VM stack-based. Alih-alih membungkus interpreter pihak ketiga, seluruh pipeline dibangun langsung di atas <code>C11</code> (55 file <code>.c</code>, 31 header <code>.h</code>, 9.858 LOC) dengan flag ketat <code>-Wall -Wextra -Werror -pedantic</code>.
+        </p>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Hasilnya adalah satu binary ringan yang nyaman dipakai mulai dari <strong>skrip terminal interaktif</strong>, <strong>REPL</strong>, <strong>tools CLI</strong>, hingga <strong>server HTTP/1.1 non-blocking</strong> — semuanya tanpa dependensi eksternal di luar <code>libc</code>, <code>libm</code>, dan POSIX socket (<code>epoll</code> Linux) atau Winsock2 (<code>WSAPoll</code> Windows).
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-3.5">
+            <div class="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">55</div>
+            <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">file src/*.c</div>
+          </div>
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-3.5">
+            <div class="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">31</div>
+            <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">header include/*.h</div>
+          </div>
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-3.5">
+            <div class="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">~432 KB</div>
+            <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">zevqir.exe -static</div>
+          </div>
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-3.5">
+            <div class="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">12/12</div>
+            <div class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">E2E suite</div>
+          </div>
+        </div>
+
+        <div class="callout callout-note">
+          <span class="label">[NOTE]</span>
+          Zevqir bukan pengganti C untuk sistem operasi, melainkan bahasa scripting tingkat tinggi dengan tipe tegas yang tetap bisa memanggil primitif tingkat rendah lewat 58 built-in (54 default + 4 SQLite opsional via <code>WITH_SQLITE=1</code>).
+        </div>
+      </section>
+
+      <!-- ============ CHANGELOG ============ -->
+      <section id="changelog" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / prologue / changelog</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          02 // Changelog v3.0.0
+          <a href="#changelog" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-5">
+          Rilis <code>v3.0.0</code> adalah tonggak kestabilan bahasa setelah serangkaian iterasi <code>v1.x</code> dan <code>v2.x</code>. Berikut perubahan utama:
+        </p>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead>
+              <tr><th style="width:120px">Kategori</th><th>Perubahan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Runtime</code></td><td>Menambahkan <strong>bytecode compiler</strong> dan <strong>stack VM</strong> sebagai engine eksekusi kedua yang setara dengan tree-walk evaluator (<em>parity 20/20 test suite</em>).</td></tr>
+              <tr><td><code>Bytecode</code></td><td>Format <code>.zbc</code> v3 dengan header 28 byte, RLE line map, dan CRC32 checksum (byte <code>24..27</code>).</td></tr>
+              <tr><td><code>HTTP</code></td><td>Event loop non-blocking lintas OS (<code>epoll</code> / <code>WSAPoll</code>), middleware <code>before</code>/<code>after</code>, CORS helper, dan route params <code>:id</code>.</td></tr>
+              <tr><td><code>Type System</code></td><td>Switch ketat (tanpa fallthrough implisit, menolak duplikat case), cast eksplisit <code>as</code>, serta validasi bool pada semua kondisi.</td></tr>
+              <tr><td><code>Language</code></td><td>Anonymous <code>fn</code>, lexical closure mutable (upvalue <code>ZCell</code>), <code>try/catch/finally/throw</code>, module import relatif dan <code>pkg:</code> dengan deteksi circular import.</td></tr>
+              <tr><td><code>CLI</code></td><td>Subcommand baru: <code>compile</code>, <code>check</code> (<code>--json</code>, <code>--deny-warnings</code>), <code>lsp</code>, <code>fmt</code> (stdin via <code>-</code>), <code>doc</code>.</td></tr>
+              <tr><td><code>Tooling</code></td><td>Scaffold WASM LSP Zed (<code>extensions/zevqir-zed/</code>), ekstensi VS Code, dan <strong>LSP v2</strong> (<code>documentSymbol</code>, <code>formatting</code>, <code>rename</code>, <code>semanticTokens/full</code>, buffer dinamis <code>LspBuf</code>).</td></tr>
+              <tr><td><code>Windows</code></td><td>Installer Inno Setup resmi <code>zevqir-3.0.0-setup.exe</code>, asosiasi file <code>.zvk</code>, context menu <code>Run with Zevqir</code>.</td></tr>
+              <tr><td><code>Security</code></td><td>Batas resource defensif (<code>fs_read</code> <code>16 MiB</code>, body HTTP <code>4 MiB</code>, header <code>16 KiB</code> / maks <code>64</code>, regex budget <code>100000</code>), guard CRLF header/URL, dan verifikasi CRC32 payload <code>.zbc</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ ROADMAP ============ -->
+      <section id="roadmap" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / prologue / roadmap</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          03 // Roadmap v0.1 — v5.0
+          <a href="#roadmap" class="heading-anchor">#</a>
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead>
+              <tr><th style="width:90px">Versi</th><th style="width:130px">Status</th><th>Fokus</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>v0.1</code></td><td><span class="font-mono text-[11px] text-[var(--status-ok)]">[SHIPPED]</span></td><td>Prototipe lexer + parser + tree-walk evaluator minimal.</td></tr>
+              <tr><td><code>v1.0.0</code></td><td><span class="font-mono text-[11px] text-[var(--status-ok)]">[SHIPPED]</span></td><td>Core language rilis pertama: tipe primitif, kontrol alur, fungsi, modul.</td></tr>
+              <tr><td><code>v2.0.0</code></td><td><span class="font-mono text-[11px] text-[var(--status-ok)]">[SHIPPED]</span></td><td>HTTP/1.1 blocking, <code>try/catch</code>, Windows port awal via Winsock2.</td></tr>
+              <tr><td><code>v2.0.1</code></td><td><span class="font-mono text-[11px] text-[var(--status-ok)]">[SHIPPED]</span></td><td>Installer Windows Inno Setup, bugfix kompatibilitas.</td></tr>
+              <tr><td><code>v3.0.0</code></td><td><span class="font-mono text-[11px] text-[var(--accent-text)] font-bold">[LATEST]</span></td><td>Dual engine (tree-walk + bytecode VM), HTTP non-blocking, LSP v2.</td></tr>
+              <tr><td><code>v3.x</code></td><td><span class="font-mono text-[11px] text-[var(--text-muted)]">[PLANNED]</span></td><td>Refactor 8 file <code>&gt;300 LOC</code> dan fondasi <code>ZFrame</code> GUI (Win32, GTK3, headless).</td></tr>
+              <tr><td><code>v4.0.0</code></td><td><span class="font-mono text-[11px] text-[var(--text-muted)]">[PLANNED]</span></td><td>Rilis stabil <code>ZFrame</code> desktop GUI (<code>ZTable</code>, <code>ZCanvas</code>, <code>ZTheme</code>, <code>init --gui</code>).</td></tr>
+              <tr><td><code>v5.0.0</code></td><td><span class="font-mono text-[11px] text-[var(--text-muted)]">[PLANNED]</span></td><td>Ekosistem lengkap: DAP, ekstensi IDE v2, WS/TLS (mbedTLS), FFI, bundler binary tunggal.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ INSTALL ============ -->
+      <section id="install" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / getting-started / install</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          04 // Instalasi
+          <a href="#install" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-5">
+          Pilih platform Anda. Semua rilis resmi dipublikasikan di <a href="https://github.com/Akmalradityaw/Zevqir/releases" class="text-[var(--accent-text)] underline">GitHub Releases</a> bersama berkas <code>SHA256SUMS.txt</code> untuk verifikasi integritas.
+        </p>
+
+        <!-- Install tabs -->
+        <div class="border border-[var(--border-subtle)] rounded">
+          <div class="tab-bar flex border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]">
+            <button class="tab-btn" data-tab="win" data-active="true">Windows</button>
+            <button class="tab-btn" data-tab="linux">Linux / WSL2</button>
+            <button class="tab-btn" data-tab="source">Build from Source</button>
+          </div>
+
+          <!-- WINDOWS TAB -->
+          <div class="install-pane p-5" data-pane="win">
+            <p class="text-[15px] text-[var(--text-primary)] mb-4">
+              Unduh installer resmi <code>zevqir-3.0.0-setup.exe</code> dari GitHub Releases. Installer dibangun dengan Inno Setup dan membawa binary <code>-static</code> standalone.
+            </p>
+            <div class="code-block">
+              <div class="code-head">
+                <span>verify.sh — checksum sebelum eksekusi installer</span>
+                <button class="copy-btn" data-copy="hash1">Copy</button>
+              </div>
+              <pre><code class="language-bash"># Unduh installer + checksum
+curl -LO https://github.com/Akmalradityaw/Zevqir/releases/download/v3.0.0/zevqir-3.0.0-setup.exe
+curl -LO https://github.com/Akmalradityaw/Zevqir/releases/download/v3.0.0/SHA256SUMS.txt
+
+# Verifikasi integritas
+certutil -hashfile zevqir-3.0.0-setup.exe SHA256
+# Bandingkan hash dengan baris pertama SHA256SUMS.txt</code></pre>
+            </div>
+            <p class="text-[15px] text-[var(--text-primary)] mt-4 mb-3">
+              Installer akan:
+            </p>
+            <ul class="list-disc list-inside text-[15px] text-[var(--text-primary)] space-y-1 mb-4 ml-2">
+              <li>Menyalin binary ke <code>C:\Program Files\Zevqir</code>.</li>
+              <li>Menambahkan direktori tersebut ke System <code>PATH</code>.</li>
+              <li>Mendaftarkan ikon <code>.zvk</code> dan asosiasi file <code>.zvk</code>.</li>
+              <li>Menambahkan context menu klik kanan <code>Run with Zevqir</code> (<code>cmd.exe /k</code> agar output terminal tetap terlihat).</li>
+            </ul>
+            <div class="callout callout-warn">
+              <span class="label">[WARN]</span>
+              Installer v3.0.0 belum ditandatangani (unsigned). Windows SmartScreen mungkin menampilkan peringatan "Windows protected your PC". Klik <em>More info</em> lalu <em>Run anyway</em>, atau verifikasi hash SHA256 terlebih dahulu.
+            </div>
+            <div class="callout callout-tip">
+              <span class="label">[TIP]</span>
+              Verifikasi lokasi binary setelah instalasi di PowerShell: <code>where.exe zevqir</code>. Seharusnya mengembalikan <code>C:\Program Files\Zevqir\zevqir.exe</code>.
+            </div>
+          </div>
+
+          <!-- LINUX TAB -->
+          <div class="install-pane p-5 hidden" data-pane="linux">
+            <p class="text-[15px] text-[var(--text-primary)] mb-4">
+              Paket Linux <code>x86_64</code> tersedia untuk distribusi glibc modern dan WSL2 Ubuntu.
+            </p>
+            <div class="code-block">
+              <div class="code-head">
+                <span>install-linux.sh</span>
+                <button class="copy-btn" data-copy="hash2">Copy</button>
+              </div>
+              <pre><code class="language-bash"># Unduh arsip resmi
+curl -LO https://github.com/Akmalradityaw/Zevqir/releases/download/v3.0.0/zevqir-3.0.0-linux-x86_64.tar.gz
+
+# (Opsional) verifikasi checksum
+sha256sum -c SHA256SUMS.txt
+
+# Ekstrak dan jalankan installer
+tar -xzf zevqir-3.0.0-linux-x86_64.tar.gz
+cd zevqir-3.0.0-linux-x86_64
+./install.sh
+
+# Verifikasi
+zevqir --version
+# Zevqir v3.0.0</pre></code>
+            </div>
+            <p class="text-[15px] text-[var(--text-primary)] mt-4 mb-3">
+              <code>install.sh</code> akan menyalin binary ke <code>/usr/local/bin/zevqir</code> (atau <code>~/.local/bin/zevqir</code> bila tanpa akses tulis ke <code>/usr/local/bin</code>).
+            </p>
+          </div>
+
+          <!-- SOURCE TAB -->
+          <div class="install-pane p-5 hidden" data-pane="source">
+            <p class="text-[15px] text-[var(--text-primary)] mb-4">
+              Build dari source memerlukan compiler C11 (clang atau gcc) dan <code>make</code>. Pada Windows, gunakan MinGW-w64 untuk cross-compile.
+            </p>
+            <div class="code-block">
+              <div class="code-head">
+                <span>build.sh — alur build standar</span>
+                <button class="copy-btn" data-copy="hash3">Copy</button>
+              </div>
+              <pre><code class="language-bash">git clone https://github.com/Akmalradityaw/Zevqir.git
+cd Zevqir
+
+# Build default (release)
+make clean && make
+
+# Jalankan seluruh test suite
+make test
+
+# End-to-end test (tree-walk vs bytecode parity 20/20)
+make e2e
+
+# Debug build dengan ASan + UBSan
+make debug
+
+# Memory leak check (Valgrind, harus 0 leak)
+make valgrind
+
+# Cross-compile ke Windows (MinGW-w64)
+make windows
+# Link flags: -static -lws2_32 -lm
+
+# Build dengan SQLite opsional (aktifkan 4 built-in db_*)
+make WITH_SQLITE=1</code></pre>
+            </div>
+            <div class="callout callout-note">
+              <span class="label">[NOTE]</span>
+              Target <code>make</code> memakai <code>clang -std=c11 -Wall -Wextra -Werror -pedantic</code>. Peringatan kompilasi sekecil apa pun akan menggagalkan build (<code>-Werror</code>).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ QUICKSTART ============ -->
+      <section id="quickstart" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / getting-started / quickstart</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          05 // Quickstart &amp; REPL
+          <a href="#quickstart" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Buat file <code>hello.zvk</code>, jalankan, lalu masuk ke REPL interaktif:
+        </p>
+        <div class="code-block">
+          <div class="code-head">
+            <span>hello.zvk</span>
+            <button class="copy-btn" data-copy="qs1">Copy</button>
+          </div>
+          <pre><code class="language-zvk">const nama = "Zevqir";
+let hitung = 0;
+
+while (hitung < 3) {
+println("Halo, " + nama + "! iterasi " + to_string(hitung));
+hitung = hitung + 1;
+}</code></pre>
+        </div>
+        <div class="code-block mt-4">
+          <div class="code-head">
+            <span>terminal</span>
+            <button class="copy-btn" data-copy="qs2">Copy</button>
+          </div>
+          <pre><code class="language-bash">$ zevqir run hello.zvk
+Halo, Zevqir! iterasi 0
+Halo, Zevqir! iterasi 1
+Halo, Zevqir! iterasi 2
+
+$ zevqir repl
+let x = 42;
+.type x
+x : int
+.vars
+x : int = 42
+.clear
+[OK] session cleared
+.exit</code></pre>
+        </div>
+        <p class="text-[15.5px] text-[var(--text-primary)] mt-4 mb-2">
+          Perintah REPL yang didukung:
+        </p>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead><tr><th style="width:140px">Perintah</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td><code>.help</code></td><td>Menampilkan daftar perintah REPL.</td></tr>
+              <tr><td><code>.vars</code></td><td>Menampilkan semua variabel beserta tipe dan nilainya.</td></tr>
+              <tr><td><code>.type &lt;nama&gt;</code></td><td>Menampilkan tipe variabel yang sudah dideklarasikan.</td></tr>
+              <tr><td><code>.clear</code></td><td>Menghapus seluruh variabel sesi REPL.</td></tr>
+              <tr><td><code>.exit</code></td><td>Keluar dari REPL dengan exit code 0.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ PACKAGES ============ -->
+      <section id="packages" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / getting-started / packages</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          06 // Package Manager (zevqir.toml)
+          <a href="#packages" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Setiap proyek Zevqir didefinisikan oleh file manifest <code>zevqir.toml</code>. Inisialisasi dengan <code>zevqir init</code>:
+        </p>
+        <div class="code-block">
+          <div class="code-head">
+            <span>zevqir.toml</span>
+            <button class="copy-btn" data-copy="pkg1">Copy</button>
+          </div>
+          <pre><code class="language-toml">[package]
+name = "contoh-app"
+version = "0.1.0"
+entry = "src/main.zvk"
+
+[dependencies]
+mathx = { path = "../mathx" }</code></pre>
+        </div>
+        <p class="text-[15.5px] text-[var(--text-primary)] mt-4 mb-3">
+          Perintah package manager:
+        </p>
+        <div class="code-block">
+          <div class="code-head">
+            <span>terminal</span>
+            <button class="copy-btn" data-copy="pkg2">Copy</button>
+          </div>
+          <pre><code class="language-bash">$ zevqir init demo_app                # membuat demo_app/zevqir.toml + src/main.zvk
+$ zevqir add mathx --path ../mathx    # tambah dependensi lokal + update zevqir.lock
+$ zevqir install                      # sinkronisasi dependensi ke zevqir.lock
+$ zevqir pkg list                     # menampilkan daftar dependensi di zevqir.toml</code></pre>
+        </div>
+        <div class="callout callout-note">
+          <span class="label">[NOTE]</span>
+          Import <code>import "pkg:mathx";</code> diselesaikan melalui <code>zevqir.toml</code> ke <code>&lt;dep_path&gt;/lib.zvk</code>. Circular import antar-modul dideteksi saat runtime dan menghasilkan <code>EXIT_RUNTIME</code> (6).
+        </div>
+      </section>
+
+      <!-- ============ LANGUAGE SPEC ============ -->
+      <section id="language-spec" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / core / language-spec</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          07 // Sintaks &amp; Tipe Data
+          <a href="#language-spec" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Komentar memakai <code>//</code> baris tunggal atau <code>/* */</code> multi-baris. Setiap statement wajib diakhiri titik koma <code>;</code>.
+        </p>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-6 mb-3 flex items-center">
+          Tipe Primitif &amp; Koleksi
+          <a href="#language-spec" class="heading-anchor">#</a>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead><tr><th style="width:140px">Tipe</th><th style="width:180px">Internal</th><th>Contoh</th></tr></thead>
+            <tbody>
+              <tr><td><code>int</code></td><td><code>int64_t</code></td><td><code>let a = 42;</code></td></tr>
+              <tr><td><code>float</code></td><td><code>double</code></td><td><code>let pi = 3.14159;</code></td></tr>
+              <tr><td><code>bool</code></td><td><code>bool</code></td><td><code>let ok = true;</code></td></tr>
+              <tr><td><code>char</code></td><td><code>char</code></td><td><code>let c = 'Z';</code></td></tr>
+              <tr><td><code>string</code></td><td>heap-alloc</td><td><code>let s = "halo";</code></td></tr>
+              <tr><td><code>null</code></td><td>singleton</td><td><code>let n = null;</code></td></tr>
+              <tr><td><code>void</code></td><td>tipe return</td><td><code>fn log(msg) { ... }</code></td></tr>
+              <tr><td><code>array</code></td><td>list dinamis</td><td><code>[1, 2, 3]</code></td></tr>
+              <tr><td><code>map</code></td><td>hash table</td><td><code>{"k": "v"}</code></td></tr>
+              <tr><td><code>struct</code></td><td>record + method</td><td><code>struct User { ... }</code></td></tr>
+              <tr><td><code>func</code></td><td><code>TYPE_FUNC</code></td><td><code>fn(x) { return x * 2; }</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-6 mb-3 flex items-center">
+          Deklarasi &amp; Cast
+          <a href="#language-spec" class="heading-anchor">#</a>
+        </h3>
+        <div class="code-block">
+          <div class="code-head">
+            <span>types.zvk</span>
+            <button class="copy-btn" data-copy="ls1">Copy</button>
+          </div>
+          <pre><code class="language-zvk">// let = mutable, const = immutable
+let x = 10;
+const PI = 3.14159;
+
+// Cast eksplisit dengan `as`
+let s: string = x as string;       // "10"
+let f: float  = x as float;        // 10.0
+let i: int    = PI as int;         // 3 (truncate)
+
+// Koleksi
+let arr = [1, 2, 3];
+let m = {"nama": "Akmal", "umur": 21};
+push(arr, 4);
+println(to_string(len(arr)));      // 4
+println(keys(m)[0]);               // "nama"
+
+// Map access aman dengan has()
+if (has(m, "umur")) {
+println(to_string(m["umur"]));
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ============ CONTROL FLOW ============ -->
+      <section id="control-flow" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / core / control-flow</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          08 // Kontrol Alur &amp; Switch Ketat
+          <a href="#control-flow" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Semua kondisi pada <code>if</code>, <code>while</code>, <code>do-while</code>, <code>for</code>, dan ternary <strong>wajib bertipe bool</strong>. Integer atau string tidak otomatis dikonversi menjadi boolean; gunakan perbandingan eksplisit.
+        </p>
+
+        <div class="code-block">
+          <div class="code-head">
+            <span>flow.zvk</span>
+            <button class="copy-btn" data-copy="cf1">Copy</button>
+          </div>
+          <pre><code class="language-zvk">// if / else if / else
+let nilai = 87;
+if (nilai >= 90) {
+println("A");
+} else if (nilai >= 80) {
+println("B");
+} else {
+println("C");
+}
+
+// while, do-while
+let i = 0;
+while (i < 3) {
+i = i + 1;
+}
+do {
+i = i - 1;
+} while (i > 0);
+
+// for (C-style)
+for (let j = 0; j < 5; j = j + 1) {
+println(to_string(j));
+}
+
+// ternary
+let status = (nilai >= 60) ? "lulus" : "gagal";
+println(status);</code></pre>
+        </div>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-6 mb-3 flex items-center">
+          Switch Ketat
+          <a href="#control-flow" class="heading-anchor">#</a>
+        </h3>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-3">
+          <code>switch</code> menerima nilai <code>int</code>, <code>char</code>, <code>string</code>, atau <code>bool</code>. Dua aturan ketat diberlakukan pada saat kompilasi:
+        </p>
+        <ul class="list-disc list-inside text-[15px] text-[var(--text-primary)] space-y-1 mb-4 ml-2">
+          <li><strong>Tanpa fallthrough implisit</strong> — setiap <code>case</code> yang tidak kosong wajib berakhir dengan <code>break</code>, <code>return</code>, <code>throw</code>, atau <code>continue</code>.</li>
+          <li><strong>Tanpa duplikat case</strong> — dua label <code>case</code> dengan nilai identik ditolak sebagai error kompilasi.</li>
+        </ul>
+
+        <div class="code-block">
+          <div class="code-head">
+            <span>switch.zvk</span>
+            <button class="copy-btn" data-copy="cf2">Copy</button>
+          </div>
+          <pre><code class="language-zvk">let perintah = "start";
+
+switch (perintah) {
+case "start":
+  println("Menjalankan server...");
+  break;
+case "stop":
+  println("Menghentikan server...");
+  break;
+case "status":
+case "info":        // grouping kosong diperbolehkan
+  println("Status: OK");
+  break;
+default:
+  println("Perintah tidak dikenal");
+  break;
+}
+
+// Contoh error kompilasi yang ditolak:
+// switch (x) {
+//   case 1:
+//     println("satu");   // ERR: case tidak berakhir dengan break/return/throw/continue
+//   case 1:              // ERR: duplikat case label
+//     break;
+// }</code></pre>
+        </div>
+      </section>
+
+      <!-- ============ FUNCTIONS ============ -->
+      <section id="functions" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / core / functions</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          09 // Fungsi &amp; Lexical Closure
+          <a href="#functions" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Fungsi dideklarasi dengan <code>fn</code>. Anonim <code>fn</code> dan <strong>lexical closure mutable</strong> didukung lewat <code>ZCell</code> upvalue: variabel yang ditangkap closure dapat diubah oleh closure itu sendiri dan perubahannya terlihat oleh closure lain yang menangkap variabel yang sama.
+        </p>
+        <div class="code-block">
+          <div class="code-head">
+            <span>closure.zvk</span>
+            <button class="copy-btn" data-copy="fn1">Copy</button>
+          </div>
+          <pre><code class="language-zvk">// Named function
+fn faktorial(n) {
+if (n <= 1) { return 1; }
+return n * faktorial(n - 1);
+}
+
+// Anonymous function + lexical closure
+fn buat_counter() {
+let count = 0;                 // ditangkap sebagai upvalue ZCell
+return fn() {
+  count = count + 1;
+  return count;
+};
+}
+
+let c1 = buat_counter();
+let c2 = buat_counter();
+
+println(to_string(c1()));    // 1
+println(to_string(c1()));    // 2
+println(to_string(c2()));    // 1 (counter independen)
+
+// Callback ke built-in
+let angka = [1, 2, 3, 4, 5];
+// (contoh penggunaan fungsi sebagai argumen)
+fn genap(n) { return (n % 2) == 0; }
+println(to_string(genap(4)));   // true</code></pre>
+        </div>
+        <div class="callout callout-note">
+          <span class="label">[NOTE]</span>
+          Bytecode VM merepresentasikan upvalue sebagai <code>ZCell</code> pada stack frame induk. Parity test antara tree-walk dan VM memverifikasi bahwa perilaku mutable closure identik pada kedua engine.
+        </div>
+      </section>
+
+      <!-- ============ STRUCTS & ERRORS ============ -->
+      <section id="structs-errors" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / core / structs-errors</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          10 // Struct &amp; Error Handling
+          <a href="#structs-errors" class="heading-anchor">#</a>
+        </h2>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mb-3 flex items-center">
+          Struct dengan Method self
+          <a href="#structs-errors" class="heading-anchor">#</a>
+        </h3>
+        <div class="code-block">
+          <div class="code-head">
+            <span>struct.zvk</span>
+            <button class="copy-btn" data-copy="st1">Copy</button>
+          </div>
+          <pre><code class="language-zvk">struct User {
+  nama: string;
+  umur: int;
+
+  fn sapa(self) -> string {
+    return "Halo, " + self.nama + " (" + to_string(self.umur) + ")";
+  }
+
+  fn ulangTahun(self) -> int {
+    self.umur = self.umur + 1;
+    return self.umur;
+  }
+}
+
+let u = User { nama: "Akmal", umur: 21 };
+println(u.sapa());
+println(to_string(u.ulangTahun()));   // 22</code></pre>
+        </div>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-6 mb-3 flex items-center">
+          try / catch / finally / throw
+          <a href="#structs-errors" class="heading-anchor">#</a>
+        </h3>
+        <div class="code-block">
+          <div class="code-head">
+            <span>try_finally.zvk</span>
+            <button class="copy-btn" data-copy="st2">Copy</button>
+          </div>
+          <pre><code class="language-zvk">fn baca_config(path) {
+let f = null;
+try {
+  if (!fs_exists(path)) {
+    throw "config tidak ditemukan: " + path;
+  }
+  f = fs_read(path);
+  return json_parse(f);
+} catch (err) {
+  println("[ERR] " + err);
+  return null;
+} finally {
+  // selalu dijalankan, bahkan saat return / throw
+  println("[OK] cleanup selesai");
+}
+}
+
+let cfg = baca_config("zevqir.toml");
+if (cfg != null) {
+println("config loaded");
+}</code></pre>
+        </div>
+        <div class="callout callout-sec">
+          <span class="label">[SEC]</span>
+          <code>finally</code> dijamin dieksekusi pada jalur <code>return</code> maupun uncaught <code>throw</code>. Parity test <code>20/20</code> memverifikasi perilaku ini identik antara tree-walk dan bytecode VM (<code>OP_TRY_PUSH</code> / <code>OP_TRY_POP</code>).
+        </div>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-6 mb-3 flex items-center">
+          Module &amp; Import
+          <a href="#structs-errors" class="heading-anchor">#</a>
+        </h3>
+        <div class="code-block">
+          <div class="code-head">
+            <span>main.zvk</span>
+            <button class="copy-btn" data-copy="st3">Copy</button>
+          </div>
+          <pre><code class="language-zvk">// Import relatif path
+import "./utils/math.zvk";
+
+// Import package lokal dari zevqir.toml
+import "pkg:mathx";
+
+// Circular import (A -> B -> A) ditolak saat eksekusi
+// dengan exit code 6 (EXIT_RUNTIME).</code></pre>
+        </div>
+      </section>
+
+      <!-- ============ BUILTINS EXPLORER ============ -->
+      <section id="builtins" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / core / builtins</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          11 // Built-in Explorer (58 Fungsi)
+          <a href="#builtins" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Total <strong>58 built-in</strong>: 54 fungsi default dan 4 fungsi SQLite opsional (hanya aktif bila binary dibangun dengan <code>WITH_SQLITE=1</code>). Gunakan filter di bawah untuk mencari berdasarkan nama atau kategori.
+        </p>
+
+        <div class="mb-4">
+          <input id="builtin-search" type="text" placeholder="Cari nama fungsi, signature, atau deskripsi..." class="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded px-3 py-2 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-fill)]">
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-4" id="builtin-pills">
+          <button class="pill-btn" data-cat="all" data-active="true">All (58)</button>
+          <button class="pill-btn" data-cat="terminal">Terminal &amp; Stdin (7)</button>
+          <button class="pill-btn" data-cat="collections">Collections (6)</button>
+          <button class="pill-btn" data-cat="string-math">String &amp; Math (16)</button>
+          <button class="pill-btn" data-cat="json-env">JSON &amp; Env (4)</button>
+          <button class="pill-btn" data-cat="fs-time">Time/Path/FS (15)</button>
+          <button class="pill-btn" data-cat="http">HTTP Server/Client (6)</button>
+          <button class="pill-btn" data-cat="sqlite">SQLite [Opt] (4)</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="doc-table" id="builtin-table">
+            <thead>
+              <tr><th style="width:180px">Fungsi</th><th style="width:130px">Kategori</th><th>Deskripsi</th></tr>
+            </thead>
+            <tbody id="builtin-tbody">
+              <!-- Rows populated by JS to keep HTML lean but complete -->
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[13px] text-[var(--text-muted)] mt-3 font-mono" id="builtin-count">Menampilkan 58 dari 58 fungsi</p>
+      </section>
+
+      <!-- ============ DUAL ENGINE WIDGET ============ -->
+      <section id="dual-engine" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / runtime / dual-engine</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          12 // Dual Engine &amp; Bytecode .zbc
+          <a href="#dual-engine" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Zevqir mengeksekusi kode melalui dua engine yang saling menggantikan:
+        </p>
+        <ul class="list-disc list-inside text-[15px] text-[var(--text-primary)] space-y-1 mb-5 ml-2">
+          <li><strong>Tree-Walk Evaluator</strong> (default, <code>zevqir run file.zvk</code>) — menelusuri AST langsung untuk iterasi cepat dan pesan error ramah.</li>
+          <li><strong>Bytecode Stack VM</strong> (<code>zevqir compile file.zvk -o out.zbc</code> lalu <code>zevqir run out.zbc</code> atau <code>--vm</code>) — mengeksekusi bytecode <code>.zbc</code> deterministik dengan paritas <code>20/20</code> test suite terhadap tree-walk.</li>
+        </ul>
+
+        <!-- Interactive Dual-Engine Inspector -->
+        <div class="border border-[var(--border-subtle)] rounded hard-shadow overflow-hidden">
+          <div class="flex items-center justify-between bg-[var(--bg-surface-alt)] border-b border-[var(--border-subtle)] px-4 py-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--status-err)]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent-fill)]"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[var(--status-ok)]"></span>
+              <span class="font-mono text-[11.5px] text-[var(--text-muted)] ml-2">zevqir-inspector --v3.0.0</span>
+            </div>
+            <span class="font-mono text-[11px] text-[var(--text-muted)] hidden md:inline">dual-engine live</span>
+          </div>
+
+          <div class="grid md:grid-cols-2">
+            <!-- LEFT: preset selector + code -->
+            <div class="border-b md:border-b-0 md:border-r border-[var(--border-subtle)]">
+              <div class="px-3 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] flex flex-wrap gap-1.5">
+                <button class="pill-btn preset-btn" data-preset="hello" data-active="true">hello.zvk</button>
+                <button class="pill-btn preset-btn" data-preset="closure">closure.zvk</button>
+                <button class="pill-btn preset-btn" data-preset="http_api">http_api.zvk</button>
+                <button class="pill-btn preset-btn" data-preset="try_finally">try_finally.zvk</button>
+              </div>
+              <div class="bg-[var(--bg-code)] p-3 overflow-x-auto">
+                <pre class="text-[12.5px] leading-relaxed m-0"><code id="preset-code" class="language-zvk"></code></pre>
+              </div>
+            </div>
+
+            <!-- RIGHT: tabs -->
+            <div>
+              <div class="flex border-b border-[var(--border-subtle)] bg-[var(--bg-surface-alt)]">
+                <button class="tab-btn engine-tab" data-etab="treewalk" data-active="true">[1] Tree-Walk</button>
+                <button class="tab-btn engine-tab" data-etab="bytecode">[2] Bytecode .zbc</button>
+                <button class="tab-btn engine-tab" data-etab="repl">[3] REPL</button>
+              </div>
+
+              <!-- TREE-WALK PANE -->
+              <div class="engine-pane p-4 bg-[var(--bg-code)]" data-epane="treewalk">
+                <pre class="text-[12px] leading-relaxed m-0 overflow-x-auto"><code id="treewalk-output" class="language-bash"></code></pre>
+              </div>
+
+              <!-- BYTECODE PANE -->
+              <div class="engine-pane p-4 bg-[var(--bg-code)] hidden" data-epane="bytecode">
+                <div class="mb-3">
+                  <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-2">Header .zbc — 28 byte</div>
+                  <div class="grid grid-cols-4 gap-1 text-[10px] font-mono" id="zbc-header-grid">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+                <div class="mb-2 flex items-center gap-2">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Opcode stream</span>
+                  <span id="zbc-parity-badge" class="font-mono text-[10px] px-1.5 py-0.5 bg-[var(--status-ok)] text-[var(--bg-canvas)] rounded">[OK] Parity Match</span>
+                </div>
+                <pre class="text-[12px] leading-relaxed m-0 overflow-x-auto"><code id="bytecode-output" class="language-bash"></code></pre>
+              </div>
+
+              <!-- REPL PANE -->
+              <div class="engine-pane p-4 bg-[var(--bg-code)] hidden" data-epane="repl">
+                <div id="repl-output" class="font-mono text-[12.5px] leading-relaxed mb-2 text-[var(--text-primary)] whitespace-pre-wrap"></div>
+                <div class="repl-line border-t border-[var(--border-subtle)] pt-2">
+                  <span class="repl-prompt">zvk&gt;</span>
+                  <input id="repl-input" class="repl-input" type="text" autocomplete="off" spellcheck="false" placeholder="ketik .help atau let x = 10;">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-8 mb-3 flex items-center">
+          Struktur Header .zbc (28 byte)
+          <a href="#dual-engine" class="heading-anchor">#</a>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead><tr><th style="width:100px">Offset</th><th style="width:120px">Size</th><th style="width:180px">Field</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td><code>0..3</code></td><td>4 B</td><td><code>magic</code></td><td>Literal <code>"ZVBC"</code> (0x5A 0x56 0x42 0x43).</td></tr>
+              <tr><td><code>4..5</code></td><td>2 B</td><td><code>version</code></td><td>Versi format bytecode (<code>uint16_t</code>), saat ini <code>1</code> (<code>0x0001</code>).</td></tr>
+              <tr><td><code>6..7</code></td><td>2 B</td><td><code>flags</code></td><td>Reserved flag (<code>0</code>).</td></tr>
+              <tr><td><code>8..11</code></td><td>4 B</td><td><code>const_count</code></td><td>Jumlah entri pada constant pool (<code>uint32_t</code> LE).</td></tr>
+              <tr><td><code>12..15</code></td><td>4 B</td><td><code>entry_code_len</code></td><td>Panjang bytecode script utama (<code>funcs[0].code_len</code>).</td></tr>
+              <tr><td><code>16..19</code></td><td>4 B</td><td><code>file_count</code></td><td>Jumlah entri pada file table sumber.</td></tr>
+              <tr><td><code>20..23</code></td><td>4 B</td><td><code>entry_line_runs</code></td><td>Jumlah run RLE baris untuk <code>funcs[0].line_len</code>.</td></tr>
+              <tr><td><code>24..27</code></td><td>4 B</td><td><code>crc32</code></td><td>CRC32 checksum payload (byte <code>28..EOF</code>); diverifikasi saat load.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-sec">
+          <span class="label">[SEC]</span>
+          Checksum CRC32 pada byte <code>24..27</code> wajib valid saat <code>zevqir run out.zbc</code>. Jika mismatch, VM menolak memuat file dan keluar dengan <code>EXIT_IO</code> (3).
+        </div>
+      </section>
+
+      <!-- ============ HTTP ============ -->
+      <section id="http" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / runtime / http</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          13 // HTTP/1.1 Non-Blocking &amp; Middleware
+          <a href="#http" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Server HTTP Zevqir memakai event loop non-blocking lintas OS: <code>epoll</code> pada Linux dan <code>WSAPoll</code> pada Windows. Setiap koneksi memiliki idle timeout <code>5s</code> dan ada batas koneksi simultan yang mengembalikan <code>503 Service Unavailable</code> saat penuh.
+        </p>
+        <div class="code-block">
+          <div class="code-head">
+            <span>http_api.zvk</span>
+            <button class="copy-btn" data-copy="http1">Copy</button>
+          </div>
+          <pre><code class="language-zvk">// Middleware before: dijalankan sebelum handler (1 argumen: req)
+fn auth(req) -> map {
+  if (!has(req["headers"], "authorization")) {
+    return {"status": 401, "body": {"ok": false, "error": "unauthorized"}};
+  }
+  return {};    // map tanpa "status" = lanjut ke handler
+}
+
+// CORS global (1 argumen: origin)
+http_cors("*");
+
+// Daftarkan middleware ("before" menerima req, "after" menerima req, res)
+http_use("before", "auth");
+
+// Handler route dinamis (1 argumen: req)
+fn get_user(req) -> map {
+  let id: string = req["params"]["id"];
+  let role: string = has(req["query"], "role") ? req["query"]["role"] : "member";
+  return {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body": {"id": id, "role": role}
+  };
+}
+
+fn create_user(req) -> map {
+  if (has(req, "json")) {
+    return {"status": 201, "body": {"ok": true, "created": req["json"]}};
+  }
+  return {"status": 400, "body": {"ok": false, "error": "missing json body"}};
+}
+
+http_route("GET", "/users/:id", "get_user");
+http_route("POST", "/users", "create_user");
+
+// Serve di port 18080 (1 argumen: port int)
+http_serve(18080);</code></pre>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 mt-5">
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-2">Proteksi bawaan</div>
+            <ul class="text-[14px] text-[var(--text-primary)] space-y-1">
+              <li><code>CRLF</code> injection ditolak pada header nilai.</li>
+              <li>Header name tidak valid → respons <code>400</code>.</li>
+              <li>Body melebihi batas → <code>413 Payload Too Large</code>.</li>
+              <li>Idle connection &gt; <code>5s</code> → ditutup otomatis.</li>
+            </ul>
+          </div>
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-2">Debug &amp; shutdown</div>
+            <ul class="text-[14px] text-[var(--text-primary)] space-y-1">
+              <li><code>zevqir run app.zvk --debug</code> mengaktifkan endpoint <code>/_debug</code> (hanya saat flag aktif).</li>
+              <li><code>SIGINT</code> / <code>SIGTERM</code> → graceful shutdown: selesaikan request aktif, lalu keluar dengan exit code 0.</li>
+              <li><code>http_get</code> / <code>http_post</code> untuk client request ke host lain.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CLI ============ -->
+      <section id="cli" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / runtime / cli</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          14 // CLI Reference &amp; Exit Codes
+          <a href="#cli" class="heading-anchor">#</a>
+        </h2>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mb-3 flex items-center">
+          Subcommand
+          <a href="#cli" class="heading-anchor">#</a>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead><tr><th style="width:180px">Subcommand</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td><code>run &lt;file&gt;</code></td><td>Menjalankan <code>.zvk</code> atau <code>.zbc</code>. Flag <code>--vm</code> memaksa eksekusi bytecode.</td></tr>
+              <tr><td><code>repl</code></td><td>REPL interaktif (baca <code>.help</code>).</td></tr>
+              <tr><td><code>compile &lt;in.zvk&gt; -o &lt;out.zbc&gt;</code></td><td>Kompilasi ke bytecode <code>.zbc</code>.</td></tr>
+              <tr><td><code>check &lt;file.zvk&gt;</code></td><td>Validasi sintaks &amp; lint statis. Flag <code>--json</code>, <code>--deny-warnings</code>.</td></tr>
+              <tr><td><code>test &lt;file.zvk&gt;</code></td><td>Jalankan semua fungsi <code>test_*</code>. Exit <code>1</code> bila ada yang gagal.</td></tr>
+              <tr><td><code>fmt &lt;file.zvk|-&gt;</code></td><td>Formatter. Mendukung stdin via <code>fmt -</code>.</td></tr>
+              <tr><td><code>lsp</code></td><td>Menjalankan Language Server Protocol v2 (stdio).</td></tr>
+              <tr><td><code>doc &lt;file&gt; [-o &lt;md&gt;]</code></td><td>Generate dokumentasi Markdown dari komentar <code>///</code>.</td></tr>
+              <tr><td><code>init [name]</code></td><td>Inisialisasi proyek baru (<code>zevqir.toml</code> + <code>src/main.zvk</code>).</td></tr>
+              <tr><td><code>add &lt;n&gt; --path &lt;d&gt;</code></td><td>Menambahkan dependensi lokal ke <code>zevqir.toml</code> dan <code>zevqir.lock</code>.</td></tr>
+              <tr><td><code>install</code></td><td>Menyinkronkan dependensi lokal ke <code>zevqir.lock</code>.</td></tr>
+              <tr><td><code>pkg list</code></td><td>Menampilkan daftar dependensi dari <code>zevqir.toml</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-6 mb-3 flex items-center">
+          Flag Global
+          <a href="#cli" class="heading-anchor">#</a>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead><tr><th style="width:180px">Flag</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td><code>--version</code> / <code>-v</code></td><td>Menampilkan versi binary.</td></tr>
+              <tr><td><code>--help</code> / <code>-h</code></td><td>Menampilkan help singkat.</td></tr>
+              <tr><td><code>--dump-tokens</code></td><td>Mencetak hasil lexer (token stream).</td></tr>
+              <tr><td><code>--dump-ast</code></td><td>Mencetak AST dalam bentuk s-expression.</td></tr>
+              <tr><td><code>--vm</code></td><td>Memaksa eksekusi via bytecode VM.</td></tr>
+              <tr><td><code>--debug</code></td><td>Mengaktifkan endpoint <code>/_debug</code> pada HTTP server.</td></tr>
+              <tr><td><code>--max-steps &lt;N&gt;</code></td><td>Batas step eksekusi untuk mencegah infinite loop (default tak terbatas).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-6 mb-3 flex items-center">
+          Exit Codes
+          <a href="#cli" class="heading-anchor">#</a>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead><tr><th style="width:80px">Kode</th><th style="width:160px">Konstanta</th><th>Kapan terjadi</th></tr></thead>
+            <tbody>
+              <tr><td><code>0</code></td><td><code>EXIT_OK</code></td><td>Sukses tanpa error.</td></tr>
+              <tr><td><code>1</code></td><td>test/check gagal</td><td><code>zevqir test</code> gagal, atau <code>check --deny-warnings</code> menemukan warning.</td></tr>
+              <tr><td><code>2</code></td><td><code>EXIT_USAGE</code></td><td>Argumen CLI salah atau tidak dikenal.</td></tr>
+              <tr><td><code>3</code></td><td><code>EXIT_IO</code></td><td>File tidak bisa dibaca/ditulis, checksum <code>.zbc</code> mismatch, I/O network error.</td></tr>
+              <tr><td><code>4</code></td><td><code>EXIT_SYNTAX</code></td><td>Error lexer/parser (termasuk switch fallthrough, duplikat case).</td></tr>
+              <tr><td><code>5</code></td><td><code>EXIT_TYPE</code></td><td>Error tipe saat evaluasi/VM (kondisi non-bool, cast ilegal, arity mismatch).</td></tr>
+              <tr><td><code>6</code></td><td><code>EXIT_RUNTIME</code></td><td>Error saat runtime (uncaught throw, circular import, <code>--max-steps</code> terlampaui).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ ARCHITECTURE (MERMAID) ============ -->
+      <section id="architecture" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / internals / architecture</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          15 // Arsitektur Sistem
+          <a href="#architecture" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Diagram berikut menggambarkan pipeline kompilasi lengkap dan state machine event loop HTTP non-blocking. Diagram di-render ulang otomatis saat Anda mengganti Dark/Light Mode.
+        </p>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mb-3">Pipeline Kompilasi &amp; Dual Engine</h3>
+        <div class="mermaid-wrap">
+          <div class="mermaid-slot" id="mermaid-pipeline"></div>
+        </div>
+
+        <h3 class="font-display text-lg font-semibold text-[var(--text-primary)] mt-6 mb-3">State Machine Event Loop HTTP Non-Blocking</h3>
+        <div class="mermaid-wrap">
+          <div class="mermaid-slot" id="mermaid-http"></div>
+        </div>
+      </section>
+
+      <!-- ============ SECURITY ============ -->
+      <section id="security" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / internals / security</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          16 // Keamanan &amp; Batas Resource
+          <a href="#security" class="heading-anchor">#</a>
+        </h2>
+        <p class="text-[15.5px] text-[var(--text-primary)] mb-4">
+          Karena Zevqir mengeksekusi kode yang dapat menyentuh filesystem dan network, runtime menegakkan batas defensif berikut:
+        </p>
+        <div class="overflow-x-auto">
+          <table class="doc-table">
+            <thead><tr><th style="width:180px">Resource</th><th style="width:160px">Batas</th><th>Perilaku saat dilanggar</th></tr></thead>
+            <tbody>
+              <tr><td>File <code>.zvk</code> / <code>fs_read</code></td><td><code>16 MiB</code></td><td>Read ditolak, <code>EXIT_IO</code> (3).</td></tr>
+              <tr><td>Bytecode <code>.zbc</code></td><td><code>32 MiB</code>, magic + CRC32</td><td>File ditolak, <code>EXIT_IO</code> (3).</td></tr>
+              <tr><td>Header HTTP total / jumlah</td><td><code>16 KiB</code> / maks <code>64</code></td><td>Request ditolak <code>400</code>.</td></tr>
+              <tr><td>Header HTTP value / URL client</td><td>tanpa <code>\r</code>/<code>\n</code></td><td>CRLF injection ditolak.</td></tr>
+              <tr><td>Body HTTP (server &amp; client)</td><td><code>4 MiB</code></td><td><code>413 Payload Too Large</code> / error <code>[IO]</code>.</td></tr>
+              <tr><td>Connections simultan</td><td><code>256</code></td><td><code>503 Service Unavailable</code>.</td></tr>
+              <tr><td>Idle connection / Client timeout</td><td><code>5s</code> / <code>10s</code></td><td>Connection ditutup / error <code>[IO]</code>.</td></tr>
+              <tr><td>Regex pattern / step budget</td><td><code>128</code> / <code>100000</code></td><td>Runtime error anti-ReDoS.</td></tr>
+              <tr><td>Execution steps</td><td><code>--max-steps &lt;N&gt;</code></td><td>Runtime error <code>EXIT_RUNTIME</code> (6).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-sec">
+          <span class="label">[SEC]</span>
+          Zevqir tidak menganut model sandbox bytecode penuh seperti WASM. Jika Anda menjalankan skrip dari sumber tidak tepercaya, gunakan <code>--max-steps</code>, isolasi OS (container/namespace), dan audit manual terhadap penggunaan <code>fs_*</code> / <code>http_*</code>.
+        </div>
+      </section>
+
+      <!-- ============ ECOSYSTEM ============ -->
+      <section id="ecosystem" class="mb-16">
+        <div class="font-mono text-[11.5px] text-[var(--text-muted)] mb-3">docs / internals / ecosystem</div>
+        <h2 class="font-display text-2xl font-bold text-[var(--text-primary)] mb-4 flex items-center">
+          17 // Ekstensi Editor (Zed, VS Code, LSP v2)
+          <a href="#ecosystem" class="heading-anchor">#</a>
+        </h2>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-text)] mb-1">Zed</div>
+            <h3 class="font-display text-base font-semibold mb-2 text-[var(--text-primary)]">zevqir-zed</h3>
+            <p class="text-[13.5px] text-[var(--text-muted)]">Tree-sitter grammar publik + scaffold Rust WASM LSP adapter yang menjalankan <code>zevqir lsp</code> (<code>extensions/zevqir-zed/</code>).</p>
+          </div>
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-text)] mb-1">VS Code</div>
+            <h3 class="font-display text-base font-semibold mb-2 text-[var(--text-primary)]">zevqir-vscode</h3>
+            <p class="text-[13.5px] text-[var(--text-muted)]">TextMate grammar <code>.zvk</code>, snippets, dan ikon file (<code>extensions/zevqir-vscode/</code>).</p>
+          </div>
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-text)] mb-1">LSP</div>
+            <h3 class="font-display text-base font-semibold mb-2 text-[var(--text-primary)]">zevqir lsp (v2)</h3>
+            <p class="text-[13.5px] text-[var(--text-muted)]">JSON-RPC stdio: <code>publishDiagnostics</code>, <code>completion</code>, <code>hover</code>, <code>definition</code>, <code>documentSymbol</code>, <code>formatting</code>, <code>rename</code>, <code>semanticTokens/full</code>.</p>
+          </div>
+        </div>
+        <div class="code-block mt-5">
+          <div class="code-head">
+            <span>terminal — start LSP server (JSON-RPC stdio tanpa banner)</span>
+            <button class="copy-btn" data-copy="eco1">Copy</button>
+          </div>
+          <pre><code class="language-bash"># Editor client menjalankan binary ini dan mengirim framing Content-Length via stdio
+$ zevqir lsp
+# (tidak mencetak banner ke stdout agar framing JSON-RPC tetap valid)</code></pre>
+        </div>
+      </section>
+
+      <!-- ============ PREV / NEXT ============ -->
+      <nav class="grid md:grid-cols-2 gap-4 mt-16 pt-8 border-t border-[var(--border-subtle)]">
+        <a href="#security" class="block p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded hover:border-[var(--accent-fill)] transition-colors group">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">Previous</div>
+          <div class="font-display font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]">16 // Keamanan &amp; Batas Resource</div>
+        </a>
+        <a href="#overview" class="block p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded hover:border-[var(--accent-fill)] transition-colors group text-right">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">Back to Start</div>
+          <div class="font-display font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]">01 // Overview</div>
+        </a>
+      </nav>
+
+    </article>
+  </div>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="border-t border-[var(--border-subtle)] mt-12 py-6 px-5 lg:px-10">
+    <div class="max-w-[960px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-[12.5px] font-mono text-[var(--text-muted)]">
+      <div>Zevqir v3.0.0 - C11 zero-dependency core</div>
+      <div class="flex items-center gap-4">
+        <a href="#welcome" id="footer-home" class="hover:text-[var(--accent-text)]">Welcome</a>
+        <a href="https://github.com/Akmalradityaw/Zevqir" target="_blank" rel="noopener" class="hover:text-[var(--accent-text)]">GitHub</a>
+        <a href="https://github.com/Akmalradityaw/Zevqir/releases" target="_blank" rel="noopener" class="hover:text-[var(--accent-text)]">Releases</a>
+      </div>
+    </div>
+  </footer>
+</main>
+</div>
+
+<!-- ===================== SEARCH MODAL ===================== -->
+<div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-[10vh] px-4">
+<div class="w-full max-w-2xl bg-[var(--bg-surface)] border-2 border-[var(--accent-fill)] rounded-none" style="box-shadow: 6px 6px 0 var(--border-subtle);">
+  <div class="flex items-center gap-2 px-4 py-3 border-b border-[var(--border-subtle)]">
+    <i data-lucide="search" class="w-4 h-4 text-[var(--text-muted)]"></i>
+    <input id="search-input" type="text" placeholder="Cari seksi, CLI, built-in..." class="flex-1 bg-transparent border-none outline-none text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]" autocomplete="off" spellcheck="false">
+    <kbd class="text-[10px] font-mono border border-[var(--border-subtle)] rounded px-1.5 py-0.5 bg-[var(--bg-surface-alt)] text-[var(--text-muted)]">ESC</kbd>
+  </div>
+  <div id="search-results" class="max-h-[55vh] overflow-y-auto custom-scroll py-1">
+    <!-- populated by JS -->
+  </div>
+  <div class="border-t border-[var(--border-subtle)] px-4 py-2 flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
+    <div class="flex gap-3">
+      <span><kbd class="border border-[var(--border-subtle)] rounded px-1 bg-[var(--bg-surface-alt)]">↑↓</kbd> navigasi</span>
+      <span><kbd class="border border-[var(--border-subtle)] rounded px-1 bg-[var(--bg-surface-alt)]">Enter</kbd> buka</span>
+    </div>
+    <span id="search-count">0 hasil</span>
+  </div>
+</div>
+</div>
+<!-- ===================== SCRIPTS ===================== -->
+<script>
+/* ============ PRISM GRAMMAR: ZEVQIR (.zvk) ============ */
+(function(){
+  if (typeof Prism === 'undefined') return;
+  Prism.languages.zvk = {
+    'comment': [
+      { pattern: /\/\/.*/, greedy: true },
+      { pattern: /\/\*[\s\S]*?\*\//, greedy: true }
+    ],
+    'string': {
+      pattern: /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/,
+      greedy: true
+    },
+    'number': /\b\d+(?:\.\d+)?\b/,
+    'keyword': /\b(?:let|const|fn|if|else|while|do|for|return|break|continue|switch|case|default|struct|try|catch|finally|throw|import|as|true|false|null|void|self)\b/,
+    'type': /\b(?:int|float|bool|char|string|array|map|func)\b/,
+    'builtin': /\b(?:print|println|assert|readLine|readInt|readFloat|readBool|len|push|pop|has|keys|remove|str_len|str_upper|str_lower|str_trim|str_contains|str_split|str_match|regex_match|math_abs|math_sqrt|math_pow|math_floor|math_ceil|to_string|to_int|to_float|json_parse|json_stringify|env_load|env_get|fs_read|fs_write|fs_append|fs_exists|fs_mkdir|fs_remove|fs_list|path_join|path_dir|path_base|path_ext|time_now_ms|time_sleep_ms|date_format|os_platform|http_route|http_serve|http_use|http_cors|http_get|http_post|db_open|db_exec|db_query|db_close)\b/,
+    'function': /\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\()/,
+    'operator': /[+\-*\/%=!<>]=?|&&|\|\||\.\.\./,
+    'punctuation': /[{}()\[\];,.:]/
+  };
+})();
+
+/* ============ STATE & UTIL ============ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+/* ============ 58 BUILT-IN DATA ============ */
+const BUILTINS = [
+  // Terminal & Stdin (7)
+  { name:'print',    cat:'terminal',  sig:'print(value) -> void',                desc:'Cetak nilai ke stdout tanpa newline.' },
+  { name:'println',  cat:'terminal',  sig:'println(value) -> void',              desc:'Cetak nilai ke stdout diikuti newline.' },
+  { name:'assert',   cat:'terminal',  sig:'assert(cond: bool, msg?: string) -> void', desc:'Error jika kondisi false.' },
+  { name:'readLine', cat:'terminal',  sig:'readLine([prompt]) -> string',          desc:'Baca satu baris dari stdin hingga newline.' },
+  { name:'readInt',  cat:'terminal',  sig:'readInt([prompt]) -> int',              desc:'Baca baris stdin lalu parse sebagai int64.' },
+  { name:'readFloat',cat:'terminal',  sig:'readFloat([prompt]) -> float',          desc:'Baca baris stdin lalu parse sebagai double.' },
+  { name:'readBool', cat:'terminal',  sig:'readBool([prompt]) -> bool',            desc:'Baca baris stdin lalu parse sebagai bool.' },
+  // Collections (6)
+  { name:'len',      cat:'collections', sig:'len(v: array|string|map) -> int',   desc:'Panjang array, string, atau jumlah key map.' },
+  { name:'push',     cat:'collections', sig:'push(arr: array, v) -> int',        desc:'Tambahkan elemen di akhir array dan kembalikan panjang baru.' },
+  { name:'pop',      cat:'collections', sig:'pop(arr: array) -> value',          desc:'Ambil dan hapus elemen terakhir array.' },
+  { name:'has',      cat:'collections', sig:'has(m: map, key: string) -> bool',  desc:'Cek keberadaan key pada map.' },
+  { name:'keys',     cat:'collections', sig:'keys(m: map) -> array<string>',     desc:'Daftar key pada map.' },
+  { name:'remove',   cat:'collections', sig:'remove(m: map, key: string) -> bool', desc:'Hapus key dari map.' },
+  // String & Regex (8)
+  { name:'str_len',     cat:'string-math', sig:'str_len(s: string) -> int',         desc:'Jumlah byte pada string.' },
+  { name:'str_upper',   cat:'string-math', sig:'str_upper(s: string) -> string',    desc:'Konversi ke huruf besar.' },
+  { name:'str_lower',   cat:'string-math', sig:'str_lower(s: string) -> string',    desc:'Konversi ke huruf kecil.' },
+  { name:'str_trim',    cat:'string-math', sig:'str_trim(s: string) -> string',     desc:'Hapus whitespace di awal dan akhir.' },
+  { name:'str_contains',cat:'string-math', sig:'str_contains(s: string, sub: string) -> bool', desc:'Cek substring ada di dalam s.' },
+  { name:'str_split',   cat:'string-math', sig:'str_split(s: string, sep: string) -> array<string>', desc:'Split string berdasarkan separator.' },
+  { name:'str_match',   cat:'string-math', sig:'str_match(text: string, glob_pat: string) -> bool', desc:'Cocokkan pola glob (* dan ?) secara linear-time.' },
+  { name:'regex_match', cat:'string-math', sig:'regex_match(text: string, pattern: string) -> bool', desc:'Subset regex (^ $ . * \\d \\w), maks 128 char & budget 100000.' },
+  // Math & Konversi (8)
+  { name:'math_abs',    cat:'string-math', sig:'math_abs(x: number) -> number',  desc:'Nilai absolut.' },
+  { name:'math_sqrt',   cat:'string-math', sig:'math_sqrt(x: number) -> float',  desc:'Akar kuadrat (sqrt dari libm).' },
+  { name:'math_pow',    cat:'string-math', sig:'math_pow(a: number, b: number) -> float', desc:'a pangkat b.' },
+  { name:'math_floor',  cat:'string-math', sig:'math_floor(x: number) -> float', desc:'Pembulatan ke bawah.' },
+  { name:'math_ceil',   cat:'string-math', sig:'math_ceil(x: number) -> float',  desc:'Pembulatan ke atas.' },
+  { name:'to_string',   cat:'string-math', sig:'to_string(v) -> string',         desc:'Cast eksplisit ke string.' },
+  { name:'to_int',      cat:'string-math', sig:'to_int(v) -> int',               desc:'Cast eksplisit ke int (truncate).' },
+  { name:'to_float',    cat:'string-math', sig:'to_float(v) -> float',           desc:'Cast eksplisit ke float.' },
+  // JSON & Env (4)
+  { name:'json_parse',    cat:'json-env', sig:'json_parse(s: string) -> map|array|value', desc:'Parse string JSON ke struktur Zevqir.' },
+  { name:'json_stringify',cat:'json-env', sig:'json_stringify(v) -> string',      desc:'Serialisasi nilai ke JSON string.' },
+  { name:'env_load',      cat:'json-env', sig:'env_load(path: string) -> bool',   desc:'Muat file KEY=VALUE ke tabel env proses.' },
+  { name:'env_get',       cat:'json-env', sig:'env_get(key: string[, fallback: string]) -> string', desc:'Ambil environment variable (default fallback "").' },
+  // File, Path, Time & OS (15)
+  { name:'fs_read',      cat:'fs-time', sig:'fs_read(path: string) -> string',    desc:'Baca isi file (maks 16 MiB).' },
+  { name:'fs_write',     cat:'fs-time', sig:'fs_write(path: string, data: string) -> bool', desc:'Tulis/overwrite file (mengembalikan true jika sukses).' },
+  { name:'fs_append',    cat:'fs-time', sig:'fs_append(path: string, data: string) -> bool', desc:'Tambah data ke akhir file.' },
+  { name:'fs_exists',    cat:'fs-time', sig:'fs_exists(path: string) -> bool',    desc:'Cek path ada di filesystem.' },
+  { name:'fs_mkdir',     cat:'fs-time', sig:'fs_mkdir(path: string) -> bool',     desc:'Buat direktori tunggal (non-rekursif).' },
+  { name:'fs_remove',    cat:'fs-time', sig:'fs_remove(path: string) -> bool',    desc:'Hapus file atau direktori kosong.' },
+  { name:'fs_list',      cat:'fs-time', sig:'fs_list(path: string) -> array<string>', desc:'Daftar entry terurut di direktori.' },
+  { name:'path_join',    cat:'fs-time', sig:'path_join(a: string, b: string) -> string', desc:'Gabung dua path dengan separator /.' },
+  { name:'path_dir',     cat:'fs-time', sig:'path_dir(path: string) -> string',   desc:'Direktori dari path.' },
+  { name:'path_base',    cat:'fs-time', sig:'path_base(path: string) -> string',  desc:'Nama file tanpa direktori.' },
+  { name:'path_ext',     cat:'fs-time', sig:'path_ext(path: string) -> string',   desc:'Ekstensi file termasuk titik.' },
+  { name:'time_now_ms',  cat:'fs-time', sig:'time_now_ms() -> int',               desc:'Millisecond epoch UTC.' },
+  { name:'time_sleep_ms',cat:'fs-time', sig:'time_sleep_ms(ms: int) -> void',     desc:'Tidur proses selama N ms.' },
+  { name:'date_format',  cat:'fs-time', sig:'date_format(ms: int, fmt: string) -> string', desc:'Format timestamp UTC sesuai pola strftime.' },
+  { name:'os_platform',  cat:'fs-time', sig:'os_platform() -> string',            desc:'"linux" | "windows" | "macos".' },
+  // HTTP (6)
+  { name:'http_route', cat:'http', sig:'http_route(method: string, path: string, handler_name: string) -> bool', desc:'Daftarkan route. Path mendukung :param.' },
+  { name:'http_serve', cat:'http', sig:'http_serve(port: int) -> void',           desc:'Jalankan server HTTP/1.1 non-blocking hingga SIGINT/SIGTERM.' },
+  { name:'http_use',   cat:'http', sig:'http_use(phase: "before"|"after", mw_name: string) -> bool', desc:'Daftarkan middleware (before: fn(req), after: fn(req, res)).' },
+  { name:'http_cors',  cat:'http', sig:'http_cors(origin: string) -> bool',       desc:'Set header Access-Control-Allow-Origin global.' },
+  { name:'http_get',   cat:'http', sig:'http_get(url: string) -> map',            desc:'Client GET http:// — hasil: {status, body} (timeout 10s).' },
+  { name:'http_post',  cat:'http', sig:'http_post(url: string, body: string[, content_type]) -> map', desc:'Client POST http:// — hasil: {status, body} (timeout 10s).' },
+  // SQLite (4)
+  { name:'db_open',  cat:'sqlite', sig:'db_open(path: string) -> int',            desc:'[Opt] Buka database SQLite (maks 16 handle). Aktif jika WITH_SQLITE=1.' },
+  { name:'db_exec',  cat:'sqlite', sig:'db_exec(handle: int, sql: string[, params: array]) -> int', desc:'[Opt] Eksekusi DDL/DML terparameterisasi. Return affected rows.' },
+  { name:'db_query', cat:'sqlite', sig:'db_query(handle: int, sql: string[, params: array]) -> array<map>', desc:'[Opt] Query SELECT terparameterisasi sebagai array<map>.' },
+  { name:'db_close', cat:'sqlite', sig:'db_close(handle: int) -> bool',           desc:'[Opt] Tutup handle database.' }
+];
+
+/* Render built-in table */
+function renderBuiltinTable(list){
+  const tbody = $('#builtin-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = list.map(b => `
+    <tr data-cat="${b.cat}">
+      <td><code>${b.name}</code></td>
+      <td class="text-[11.5px] font-mono text-[var(--text-muted)]">${catLabel(b.cat)}</td>
+      <td>
+        <div class="font-mono text-[12px] text-[var(--text-muted)] mb-1">${escapeHtml(b.sig)}</div>
+        <div class="text-[13.5px] text-[var(--text-primary)]">${escapeHtml(b.desc)}</div>
+      </td>
+    </tr>`).join('');
+  const cnt = $('#builtin-count');
+  if (cnt) cnt.textContent = `Menampilkan ${list.length} dari ${BUILTINS.length} fungsi`;
+}
+function catLabel(c){
+  return ({terminal:'Terminal',collections:'Collections','string-math':'String/Math','json-env':'JSON/Env','fs-time':'FS/Time',http:'HTTP',sqlite:'SQLite [Opt]'})[c] || c;
+}
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* Filter logic */
+let builtinCat = 'all';
+let builtinQuery = '';
+function applyBuiltinFilter(){
+  const filtered = BUILTINS.filter(b => {
+    if (builtinCat !== 'all' && b.cat !== builtinCat) return false;
+    if (builtinQuery) {
+      const q = builtinQuery.toLowerCase();
+      return b.name.toLowerCase().includes(q) || b.desc.toLowerCase().includes(q) || b.sig.toLowerCase().includes(q);
+    }
+    return true;
+  });
+  renderBuiltinTable(filtered);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  renderBuiltinTable(BUILTINS);
+  const bs = $('#builtin-search');
+  if (bs) bs.addEventListener('input', (e) => { builtinQuery = e.target.value; applyBuiltinFilter(); });
+  $$('#builtin-pills .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('#builtin-pills .pill-btn').forEach(b => b.removeAttribute('data-active'));
+      btn.setAttribute('data-active','true');
+      builtinCat = btn.dataset.cat;
+      applyBuiltinFilter();
+    });
+  });
+});
+
+/* ============ PRESET DUAL-ENGINE DATA ============ */
+const PRESETS = {
+  hello: {
+    code: `const nama = "Zevqir";
+let hitung = 0;
+while (hitung < 3) {
+  println("Halo, " + nama + "! " + to_string(hitung));
+  hitung = hitung + 1;
+}`,
+    treewalk: `$ zevqir run hello.zvk
+Halo, Zevqir! 0
+Halo, Zevqir! 1
+Halo, Zevqir! 2`,
+    bytecode: `; ilustration of real Zevqir opcodes (include/bytecode.h)
+OP_CONST          "Zevqir"
+OP_DEF_GLOBAL     "nama"
+OP_CONST          0
+OP_DEF_GLOBAL     "hitung"
+loop_start:
+  OP_GET_GLOBAL   "hitung"
+  OP_CONST        3
+  OP_LT
+  OP_JUMP_IF_FALSE loop_end
+  OP_CONST        "Halo, "
+  OP_GET_GLOBAL   "nama"
+  OP_ADD
+  OP_CONST        "! "
+  OP_ADD
+  OP_GET_GLOBAL   "hitung"
+  OP_CALL_NAME    "to_string", 1
+  OP_ADD
+  OP_PRINTLN      1
+  OP_GET_GLOBAL   "hitung"
+  OP_CONST        1
+  OP_ADD
+  OP_SET_GLOBAL   "hitung"
+  OP_LOOP         loop_start
+loop_end:
+  OP_HALT
+[OK] Parity Match (20/20 suite)`
+  },
+  closure: {
+    code: `fn buat_counter() -> func {
+  let count = 0;
+  return fn() -> int {
+    count = count + 1;
+    return count;
+  };
+}
+let c1 = buat_counter();
+let c2 = buat_counter();
+println(to_string(c1()));
+println(to_string(c1()));
+println(to_string(c2()));`,
+    treewalk: `$ zevqir run closure.zvk
+1
+2
+1`,
+    bytecode: `; mutable upvalue via ZCell + OP_CLOSE_UPVAL
+buat_counter:
+  OP_CONST        0          ; local count
+  OP_CLOSURE      inner_fn   ; captures local[0]
+  OP_CLOSE_UPVAL             ; promote count to heap ZCell
+  OP_RETURN
+inner_fn:
+  OP_GET_UPVAL    0
+  OP_CONST        1
+  OP_ADD
+  OP_SET_UPVAL    0
+  OP_GET_UPVAL    0
+  OP_RETURN
+script:
+  OP_CALL_NAME    "buat_counter", 0
+  OP_DEF_GLOBAL   "c1"
+  OP_CALL_NAME    "buat_counter", 0
+  OP_DEF_GLOBAL   "c2"
+  OP_GET_GLOBAL   "c1"
+  OP_CALL         0
+  OP_PRINTLN      1
+  OP_HALT
+[OK] Parity Match (20/20 suite)`
+  },
+  http_api: {
+    code: `fn auth(req) -> map {
+  if (!has(req["headers"], "authorization")) {
+    return {"status": 401, "body": {"ok": false}};
+  }
+  return {};
+}
+http_cors("*");
+http_use("before", "auth");
+fn get_user(req) -> map {
+  return {"ok": true, "id": req["params"]["id"]};
+}
+http_route("GET", "/users/:id", "get_user");
+http_serve(18080);`,
+    treewalk: `$ zevqir run http_api.zvk --debug
+[Zevqir v3.0.0] Server active on http://localhost:18080
+# request:
+GET /users/42 HTTP/1.1
+Authorization: Bearer abcd1234efgh
+-> 200 {"id":"42","ok":true}
+# shutdown:
+Shutdown signal received`,
+    bytecode: `; real Zevqir opcodes (http_* called via OP_CALL_NAME)
+OP_CONST          "*"
+OP_CALL_NAME      "http_cors", 1
+OP_CONST          "before"
+OP_CONST          "auth"
+OP_CALL_NAME      "http_use", 2
+OP_CONST          "GET"
+OP_CONST          "/users/:id"
+OP_CONST          "get_user"
+OP_CALL_NAME      "http_route", 3
+OP_CONST          18080
+OP_CALL_NAME      "http_serve", 1
+OP_HALT
+[OK] Parity Match (20/20 suite)`
+  },
+  try_finally: {
+    code: `fn baca_config(path: string) {
+  try {
+    if (!fs_exists(path)) {
+      throw "tidak ditemukan: " + path;
+    }
+    return json_parse(fs_read(path));
+  } catch (err) {
+    println("[ERR]", err);
+    return null;
+  } finally {
+    println("[OK] cleanup selesai");
+  }
+}
+let cfg = baca_config("missing.toml");
+if (cfg == null) {
+  println("config null");
+}`,
+    treewalk: `$ zevqir run try_finally.zvk
+[ERR] tidak ditemukan: missing.toml
+[OK] cleanup selesai
+config null`,
+    bytecode: `; try/catch/finally via OP_TRY_PUSH / OP_TRY_POP
+baca_config:
+  OP_TRY_PUSH     catch_lbl
+  OP_GET_LOCAL    0          ; path
+  OP_CALL_NAME    "fs_exists", 1
+  OP_NOT
+  OP_JUMP_IF_FALSE read_lbl
+  OP_CONST        "tidak ditemukan: "
+  OP_GET_LOCAL    0
+  OP_ADD
+  OP_THROW
+read_lbl:
+  OP_GET_LOCAL    0
+  OP_CALL_NAME    "fs_read", 1
+  OP_CALL_NAME    "json_parse", 1
+  OP_TRY_POP
+  ; finally block always runs before OP_RETURN
+  OP_CONST        "[OK] cleanup selesai"
+  OP_PRINTLN      1
+  OP_RETURN
+catch_lbl:
+  OP_CONST        "[ERR]"
+  OP_PRINTLN      2
+  OP_CONST        "[OK] cleanup selesai"
+  OP_PRINTLN      1
+  OP_NULL
+  OP_RETURN
+[OK] Parity Match (20/20 suite)`
+  }
+};
+
+/* ZBC header grid (visual, always same fields) */
+function renderZbcHeader(){
+  const grid = $('#zbc-header-grid');
+  if (!grid) return;
+  const fields = [
+    { off:'0',  sz:'4', name:'magic',     val:'ZVBC' },
+    { off:'4',  sz:'2', name:'version',   val:'0x0001' },
+    { off:'6',  sz:'2', name:'flags',     val:'0x0000' },
+    { off:'8',  sz:'4', name:'const_cnt', val:'uint32' },
+    { off:'12', sz:'4', name:'entry_len', val:'uint32' },
+    { off:'16', sz:'4', name:'file_cnt',  val:'uint32' },
+    { off:'20', sz:'4', name:'line_runs', val:'uint32' },
+    { off:'24', sz:'4', name:'crc32',     val:'payload' }
+  ];
+  grid.innerHTML = fields.map(f => `
+    <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded p-1.5">
+      <div class="text-[9.5px] text-[var(--text-muted)]">@${f.off} (${f.sz}B)</div>
+      <div class="text-[10.5px] text-[var(--text-primary)]">${f.name}</div>
+      <div class="text-[9.5px] text-[var(--accent-text)] truncate">${f.val}</div>
+    </div>`).join('');
+}
+document.addEventListener('DOMContentLoaded', renderZbcHeader);
+
+/* Preset code display */
+function showPreset(name){
+  const p = PRESETS[name];
+  if (!p) return;
+  const codeEl = $('#preset-code');
+  codeEl.textContent = p.code;
+  if (window.Prism && Prism.languages && Prism.languages.zvk) {
+    Prism.highlightElement(codeEl);
+  }
+  const twEl = $('#treewalk-output');
+  const bcEl = $('#bytecode-output');
+  twEl.textContent = p.treewalk;
+  bcEl.textContent = p.bytecode;
+  if (window.Prism && Prism.highlightElement) {
+    Prism.highlightElement(twEl);
+    Prism.highlightElement(bcEl);
+  }
+}
+
+/* Preset buttons */
+document.addEventListener('DOMContentLoaded', () => {
+  showPreset('hello');
+  $$('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.preset-btn').forEach(b => b.removeAttribute('data-active'));
+      btn.setAttribute('data-active','true');
+      showPreset(btn.dataset.preset);
+    });
+  });
+
+  $$('.engine-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.engine-tab').forEach(b => b.removeAttribute('data-active'));
+      btn.setAttribute('data-active','true');
+      const tab = btn.dataset.etab;
+      $$('.engine-pane').forEach(p => {
+        if (p.dataset.epane === tab) p.classList.remove('hidden');
+        else p.classList.add('hidden');
+      });
+      if (tab === 'repl') setTimeout(() => { $('#repl-input')?.focus(); }, 30);
+    });
+  });
+});
+
+/* ============ MINI REPL SIMULATION ============ */
+let replVars = {};
+function replPrint(text, rawHtml){
+  const out = $('#repl-output');
+  if (!out) return;
+  out.insertAdjacentHTML('beforeend', (rawHtml ? text : escapeHtml(text)) + '\n');
+  out.scrollTop = out.scrollHeight;
+}
+function replExec(cmd){
+  const line = cmd.trim();
+  if (!line) return;
+  replPrint(`<span style="color:var(--accent-text)">zvk&gt;</span> ${escapeHtml(line)}`, true);
+  if (line === '.help') {
+    replPrint('REPL commands:\n  .help         Show this help message\n  .vars         List defined variables\n  .type <name>  Show variable type\n  .clear        Clear session variables\n  .exit         Exit the REPL');
+    return;
+  }
+  if (line === '.vars') {
+    const keys = Object.keys(replVars);
+    if (!keys.length) { replPrint('(no variables)'); return; }
+    keys.forEach(k => replPrint(`${k} : ${replVars[k].t} = ${replVars[k].v}`));
+    return;
+  }
+  if (line.startsWith('.type ')) {
+    const name = line.slice(6).trim();
+    if (!Object.prototype.hasOwnProperty.call(replVars, name)) replPrint(`[ERR] undefined variable '${name}'`);
+    else replPrint(`${name} : ${replVars[name].t}`);
+    return;
+  }
+  if (line === '.clear') {
+    replVars = {};
+    replPrint('[OK] session cleared');
+    return;
+  }
+  if (line === '.exit') { replPrint('[NOTE] di simulasi browser, .exit hanya pesan.'); return; }
+
+  // let/const x = expr;
+  let m = line.match(/^(let|const)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*[A-Za-z_]+)?\s*=\s*(.+?);?$/);
+  if (m) {
+    try {
+      const val = evalExpr(m[3].trim());
+      replVars[m[2]] = val;
+      replPrint(`${m[2]} : ${val.t} = ${val.v}`);
+    } catch (e) {
+      replPrint(`[ERR] ${e.message}`);
+    }
+    return;
+  }
+  // println(...)
+  m = line.match(/^println\s*\((.*)\)\s*;?$/);
+  if (m) {
+    try {
+      const val = evalExpr(m[1].trim());
+      replPrint(String(val.v));
+    } catch (e) {
+      replPrint(`[ERR] ${e.message}`);
+    }
+    return;
+  }
+  // expression
+  try {
+    const val = evalExpr(line.replace(/;$/, ''));
+    replPrint(String(val.v));
+  } catch (e) {
+    replPrint(`[ERR] ${e.message}`);
+  }
+}
+function evalAtom(tok){
+  if (/^"(?:[^"\\]|\\.)*"$/.test(tok) || /^'(?:[^'\\]|\\.)*'$/.test(tok)) {
+    return { v: tok.slice(1, -1).replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\'/g, "'"), t: 'string' };
+  }
+  if (tok === 'true') return { v: true, t: 'bool' };
+  if (tok === 'false') return { v: false, t: 'bool' };
+  if (tok === 'null') return { v: null, t: 'null' };
+  if (/^-?\d+$/.test(tok)) return { v: parseInt(tok, 10), t: 'int' };
+  if (/^-?\d+\.\d+$/.test(tok)) return { v: parseFloat(tok), t: 'float' };
+  if (Object.prototype.hasOwnProperty.call(replVars, tok)) return replVars[tok];
+  let m = tok.match(/^(to_string|to_int|to_float)\s*\((.+)\)$/);
+  if (m) {
+    const inner = evalExpr(m[2].trim());
+    if (m[1] === 'to_string') return { v: String(inner.v), t: 'string' };
+    if (m[1] === 'to_int') return { v: parseInt(inner.v, 10) || 0, t: 'int' };
+    return { v: parseFloat(inner.v) || 0, t: 'float' };
+  }
+  throw new Error('ekspresi tidak dikenali: ' + tok);
+}
+function evalExpr(raw){
+  const s = raw.trim();
+  // Handle simple binary + - * / without eval()
+  const parts = s.split(/(\s+[+\-*/]\s+)/);
+  if (parts.length === 1) return evalAtom(s);
+  let acc = evalAtom(parts[0].trim());
+  for (let i = 1; i + 1 < parts.length; i += 2) {
+    const op = parts[i].trim();
+    const rhs = evalAtom(parts[i + 1].trim());
+    if (op === '+') {
+      if (acc.t === 'string' || rhs.t === 'string') acc = { v: String(acc.v) + String(rhs.v), t: 'string' };
+      else { const n = Number(acc.v) + Number(rhs.v); acc = { v: n, t: Number.isInteger(n) ? 'int' : 'float' }; }
+    } else if (op === '-') {
+      const n = Number(acc.v) - Number(rhs.v); acc = { v: n, t: Number.isInteger(n) ? 'int' : 'float' };
+    } else if (op === '*') {
+      const n = Number(acc.v) * Number(rhs.v); acc = { v: n, t: Number.isInteger(n) ? 'int' : 'float' };
+    } else if (op === '/') {
+      if (Number(rhs.v) === 0) throw new Error('division by zero');
+      const n = Number(acc.v) / Number(rhs.v); acc = { v: n, t: Number.isInteger(n) ? 'int' : 'float' };
+    }
+  }
+  return acc;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const ri = $('#repl-input');
+  if (!ri) return;
+  replPrint('Zevqir v3.0.0 REPL (browser preview) - ketik .help untuk perintah');
+  ri.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      replExec(ri.value);
+      ri.value = '';
+    }
+  });
+});
+
+/* ============ PRISM HIGHLIGHT INITIAL ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.Prism && Prism.highlightAll) Prism.highlightAll();
+});
+
+/* ============ COPY BUTTONS ============ */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.copy-btn');
+  if (!btn) return;
+  const pre = btn.closest('.code-block')?.querySelector('pre code');
+  if (!pre) return;
+  const text = pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '[OK] Copied';
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  }).catch(() => {
+    btn.textContent = '[ERR] fail';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+  });
+});
+
+/* ============ THEME TOGGLE ============ */
+function applyTheme(){
+  const isDark = document.documentElement.classList.contains('dark');
+  document.documentElement.classList.toggle('dark', isDark);
+  try { localStorage.setItem('zevqir-theme', isDark ? 'dark' : 'light'); } catch(e){}
+  // update mermaid
+  if (typeof mermaid !== 'undefined') renderMermaid();
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const tt = $('#theme-toggle');
+  if (tt) tt.addEventListener('click', () => {
+    document.documentElement.classList.toggle('dark');
+    applyTheme();
+  });
+});
+
+/* ============ VIEW ROUTING (WELCOME <-> DOCS) ============ */
+function setView(view, sectionId){
+  document.body.dataset.view = view;
+  const sidebar = $('#sidebar');
+  const overlay = $('#sidebar-overlay');
+  if (view === 'welcome') {
+    sidebar?.classList.add('-translate-x-full');
+    overlay?.classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return;
+  }
+  // Ensure Mermaid diagrams render once docs shell is visible
+  setTimeout(renderMermaid, 40);
+  if (sectionId) {
+    const target = document.getElementById(sectionId);
+    if (target) {
+      setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 20);
+    }
+  } else {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const hash = window.location.hash.replace(/^#/, '');
+  if (hash && hash !== 'welcome' && document.getElementById(hash) && document.getElementById(hash).closest('#docs-shell')) {
+    setView('docs', hash);
+  } else {
+    setView('welcome');
+  }
+
+  // Logo & Welcome footer link return to Welcome view
+  ['#logo-home', '#footer-home'].forEach(sel => {
+    const el = $(sel);
+    if (el) el.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', '#welcome');
+      setView('welcome');
+    });
+  });
+
+  // Top nav links & Welcome CTAs open Docs view at target section
+  $$('a[data-open-docs], header nav a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const id = (a.dataset.openDocs || a.getAttribute('href').slice(1));
+      if (!id) return;
+      e.preventDefault();
+      history.replaceState(null, '', '#' + id);
+      setView('docs', id);
+    });
+  });
+
+  // Sidebar links also ensure Docs view stays active
+  $$('#sidebar a.nav-item').forEach(a => {
+    a.addEventListener('click', () => {
+      document.body.dataset.view = 'docs';
+    });
+  });
+});
+
+/* ============ MERMAID INIT + THEME SYNC (NO AUTO-RUN, NO BOMB SVGS) ============ */
+const MERMAID_DIAGRAMS = {
+  'mermaid-pipeline': [
+    'flowchart LR',
+    '  A[".zvk source"] --> B["Lexer"]',
+    '  B --> C["Parser"]',
+    '  C --> D["AST"]',
+    '  D --> E{"Engine"}',
+    '  E -->|"tree-walk"| F["Tree-Walk Evaluator"]',
+    '  E -->|"compile"| G["Bytecode Compiler"]',
+    '  G --> H[".zbc (28B header + CRC32)"]',
+    '  H --> I["Stack VM"]',
+    '  F --> J["Runtime"]',
+    '  I --> J',
+    '  J --> K["CLI / REPL"]',
+    '  J --> L["HTTP epoll / WSAPoll"]',
+    '  J --> M["LSP v2"]'
+  ].join('\n'),
+  'mermaid-http': [
+    'stateDiagram-v2',
+    '  [*] --> ACCEPT',
+    '  ACCEPT --> READING : new connection',
+    '  ACCEPT --> CLOSE : active >= 256 (503)',
+    '  READING --> PARSE : headers + body complete',
+    '  READING --> CLOSE : idle > 5s / EOF',
+    '  PARSE --> MIDDLEWARE : valid HTTP/1.1',
+    '  PARSE --> WRITING : 400 Bad Request',
+    '  MIDDLEWARE --> HANDLER : before pass',
+    '  MIDDLEWARE --> WRITING : short-circuit status',
+    '  HANDLER --> WRITING : response built',
+    '  WRITING --> CLOSE : response sent',
+    '  CLOSE --> [*]'
+  ].join('\n')
+};
+let mermaidRenderSeq = 0;
+function mermaidConfig(){
+  const isDark = document.documentElement.classList.contains('dark');
+  return {
+    startOnLoad: false,
+    suppressErrorRendering: true,
+    theme: 'base',
+    themeVariables: isDark ? {
+      background: '#161A22',
+      primaryColor: '#1D222D',
+      primaryTextColor: '#E8ECF4',
+      primaryBorderColor: '#F5A623',
+      lineColor: '#9BA5B8',
+      secondaryColor: '#12161E',
+      tertiaryColor: '#161A22',
+      fontFamily: 'JetBrains Mono, monospace',
+      fontSize: '12px',
+      clusterBkg: '#161A22',
+      clusterBorder: '#272D3B',
+      labelBoxBkgColor: '#161A22',
+      labelTextColor: '#E8ECF4'
+    } : {
+      background: '#FFFFFF',
+      primaryColor: '#EEF1F6',
+      primaryTextColor: '#141821',
+      primaryBorderColor: '#D9820B',
+      lineColor: '#4B5568',
+      secondaryColor: '#F8F9FB',
+      tertiaryColor: '#FFFFFF',
+      fontFamily: 'JetBrains Mono, monospace',
+      fontSize: '12px',
+      clusterBkg: '#FFFFFF',
+      clusterBorder: '#D5DCE6',
+      labelBoxBkgColor: '#FFFFFF',
+      labelTextColor: '#141821'
+    }
+  };
+}
+async function renderMermaid(){
+  if (typeof mermaid === 'undefined') return;
+  if (document.body.dataset.view !== 'docs') return;
+  mermaid.initialize(mermaidConfig());
+  const keys = Object.keys(MERMAID_DIAGRAMS);
+  for (const slotId of keys) {
+    const el = document.getElementById(slotId);
+    if (!el) continue;
+    const renderId = 'zv-mermaid-' + (++mermaidRenderSeq);
+    try {
+      const { svg } = await mermaid.render(renderId, MERMAID_DIAGRAMS[slotId]);
+      el.innerHTML = svg;
+    } catch (err) {
+      el.innerHTML = '<div class="font-mono text-[12px] text-[var(--text-muted)]">[WARN] diagram gagal dirender: ' + escapeHtml(err.message || String(err)) + '</div>';
+    } finally {
+      const stray = document.getElementById('d' + renderId);
+      if (stray) stray.remove();
+    }
+  }
+}
+
+/* ============ SIDEBAR + DRAWER ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  const drawer = $('#drawer-btn');
+  const sidebar = $('#sidebar');
+  const overlay = $('#sidebar-overlay');
+  if (drawer && sidebar) {
+    drawer.addEventListener('click', () => {
+      sidebar.classList.toggle('-translate-x-full');
+      if (overlay) overlay.classList.toggle('hidden');
+    });
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      });
+    }
+    // Close drawer when clicking a nav link
+    $$('#sidebar a.nav-item').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.innerWidth < 1024) {
+          sidebar.classList.add('-translate-x-full');
+          overlay?.classList.add('hidden');
+        }
+      });
+    });
+  }
+});
+
+/* ============ VERSION SELECTOR ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  const vbtn = $('#version-btn');
+  const vmenu = $('#version-menu');
+  const banner = $('#version-banner');
+  const cur = $('#version-current');
+  if (!vbtn || !vmenu) return;
+  vbtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    vmenu.classList.toggle('hidden');
+  });
+  document.addEventListener('click', () => vmenu.classList.add('hidden'));
+  $$('.version-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      cur.textContent = btn.dataset.version;
+      const note = btn.dataset.note || '';
+      if (note) {
+        banner.textContent = note;
+        banner.dataset.show = 'true';
+      } else {
+        banner.dataset.show = 'false';
+      }
+      vmenu.classList.add('hidden');
+    });
+  });
+});
+
+/* ============ INSTALL TABS ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  $$('.tab-btn[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.tab-btn[data-tab]').forEach(b => b.removeAttribute('data-active'));
+      btn.setAttribute('data-active','true');
+      const tab = btn.dataset.tab;
+      $$('.install-pane').forEach(p => {
+        p.classList.toggle('hidden', p.dataset.pane !== tab);
+      });
+    });
+  });
+});
+
+/* ============ SIDEBAR ACTIVE STATE VIA INTERSECTION ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  const sections = $$('section[id]');
+  if (!sections.length) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        $$('.nav-item').forEach(a => {
+          a.dataset.current = (a.dataset.section === id) ? 'true' : 'false';
+        });
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+  sections.forEach(s => io.observe(s));
+});
+
+/* ============ BACK TO TOP ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = $('#back-to-top');
+  if (btn) btn.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+});
+
+/* ============ SEARCH MODAL ============ */
+const SEARCH_INDEX = [];
+document.addEventListener('DOMContentLoaded', () => {
+  // Build index from sections, headings, CLI subcommands, and 58 built-ins
+  $$('article section[id]').forEach(sec => {
+    const h = sec.querySelector('h2');
+    SEARCH_INDEX.push({
+      type: 'section',
+      title: h ? h.textContent.replace('#','').trim() : sec.id,
+      anchor: '#' + sec.id,
+      path: 'docs / ' + sec.id
+    });
+  });
+  $$('article h3').forEach(h3 => {
+    const sec = h3.closest('section');
+    const id = (h3.querySelector('a[href^="#"]')?.getAttribute('href') || (sec ? '#'+sec.id : '#')).slice(1);
+    SEARCH_INDEX.push({
+      type: 'sub',
+      title: h3.textContent.replace('#','').trim(),
+      anchor: '#' + id,
+      path: 'docs / ' + (sec ? sec.id : '')
+    });
+  });
+  ['run','repl','compile','check','test','fmt','lsp','doc','init','add','install','pkg list'].forEach(cmd => {
+    SEARCH_INDEX.push({
+      type: 'cli',
+      title: 'zevqir ' + cmd,
+      anchor: '#cli',
+      path: 'docs / runtime / cli'
+    });
+  });
+  BUILTINS.forEach(b => {
+    SEARCH_INDEX.push({
+      type: 'builtin',
+      title: b.name + '  —  ' + b.sig,
+      anchor: '#builtins',
+      path: 'docs / core / builtins / ' + catLabel(b.cat)
+    });
+  });
+});
+
+function openSearch(){
+  const m = $('#search-modal');
+  if (!m) return;
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  setTimeout(() => $('#search-input')?.focus(), 30);
+  renderSearch('');
+}
+function closeSearch(){
+  const m = $('#search-modal');
+  if (!m) return;
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+let searchActiveIdx = 0;
+let searchCurrentResults = [];
+function renderSearch(q){
+  const box = $('#search-results');
+  const cnt = $('#search-count');
+  if (!box) return;
+  const ql = q.trim().toLowerCase();
+  searchCurrentResults = ql ? SEARCH_INDEX.filter(item =>
+    item.title.toLowerCase().includes(ql) || item.path.toLowerCase().includes(ql)
+  ).slice(0, 60) : SEARCH_INDEX.slice(0, 40);
+  if (cnt) cnt.textContent = searchCurrentResults.length + ' hasil';
+  if (!searchCurrentResults.length) {
+    box.innerHTML = `<div class="px-4 py-6 text-center text-[var(--text-muted)] text-[14px]">Tidak ada hasil untuk "${escapeHtml(q)}"</div>`;
+    return;
+  }
+  searchActiveIdx = 0;
+  box.innerHTML = searchCurrentResults.map((it, i) => `
+    <a href="${it.anchor}" data-idx="${i}" class="search-result flex items-start gap-3 px-4 py-2.5 border-b border-[var(--border-subtle)] last:border-b-0 hover:bg-[var(--bg-surface-alt)] ${i===0?'bg-[var(--bg-surface-alt)]':''}">
+      <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-surface-alt)] text-[var(--text-muted)] mt-0.5 shrink-0">${it.type.toUpperCase()}</span>
+      <div class="min-w-0">
+        <div class="text-[14px] text-[var(--text-primary)] truncate">${escapeHtml(it.title)}</div>
+        <div class="text-[11.5px] font-mono text-[var(--text-muted)] truncate">${escapeHtml(it.path)}</div>
+      </div>
+    </a>`).join('');
+  $$('.search-result').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = a.getAttribute('href').slice(1);
+      closeSearch();
+      history.replaceState(null, '', '#' + id);
+      setView('docs', id);
+      const target = document.getElementById(id);
+      if (target) {
+        target.style.outline = '2px solid var(--accent-fill)';
+        setTimeout(() => { target.style.outline = ''; }, 1400);
+      }
+    });
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const trigger = $('#search-trigger');
+  if (trigger) trigger.addEventListener('click', openSearch);
+  const input = $('#search-input');
+  if (input) input.addEventListener('input', (e) => renderSearch(e.target.value));
+  const modal = $('#search-modal');
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeSearch(); });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openSearch();
+    }
+    if (e.key === 'Escape') closeSearch();
+    if (modal && !modal.classList.contains('hidden')) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        searchActiveIdx = Math.min(searchActiveIdx + 1, searchCurrentResults.length - 1);
+        updateSearchActive();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        searchActiveIdx = Math.max(searchActiveIdx - 1, 0);
+        updateSearchActive();
+      } else if (e.key === 'Enter') {
+        const a = $$('.search-result')[searchActiveIdx];
+        if (a) a.click();
+      }
+    }
+  });
+});
+function updateSearchActive(){
+  $$('.search-result').forEach((a, i) => {
+    a.classList.toggle('bg-[var(--bg-surface-alt)]', i === searchActiveIdx);
+    if (i === searchActiveIdx) a.scrollIntoView({ block:'nearest' });
+  });
+}
+
+/* ============ LUCIDE ICONS INIT ============ */
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+});
+window.addEventListener('load', () => {
+  if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+});
+</script>
+</body>
+</html>
