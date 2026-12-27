@@ -8,44 +8,20 @@ Arah utama roadmap ini: pengguna harus bisa menulis file `.zvk`, menjalankannya 
 
 ## Alur Progresi Arsitektur
 
-```text
-[Fase 0: v0.1.x]  CLI, Build System (C11 ketat), version.h, Diagnostik ASCII
-        |
-        v
-[Fase 1: v0.2.x]  Lexer (line, col), Parser Recursive-Descent, AST, --dump-*
-        |
-        v
-[Fase 2: v0.3.x]  Tipe Data, Variabel/Konstanta, Scope, Operator, Evaluator
-        |
-        v
-[Fase 3: v0.4.x]  print/println, Input Interaktif (stdin), REPL + Perintah Sesi
-        |
-        v
-[Fase 4: v0.5.x]  if/else, ternary, switch/case/default, for/while/do-while
-        |
-        v
-[Fase 5: v0.6-0.7] Fungsi, Rekursi, Stack Trace, Array/Map, Stdlib, try/catch
-        |
-        v
-[Fase 6: v0.8-0.9] Module Import, File I/O, Struct, JSON C11, Audit Memori
-        |
-        v
-[Fase 7: v1.0.0]  Rilis Stabil Bahasa Inti Terminal (EBNF Terkunci, E2E)
-        |
-        v
-[Fase 8: v1.1-1.5] TCP/HTTP Server, Route Handler .zvk, Middleware, /_debug
-        |
-        v
-[Fase 9: v1.6-2.0] .env, Test Runner, Worker Pool, Bytecode VM, Rilis v2.0.0
-        |
-        v
-[Fase 10-11: v2.1-3.0] Middleware, epoll/WSAPoll, .zbc Penuh, Pkg, IDE, SQLite
-        |
-        v
-[Fase 12-13: v3.1-4.0] ZFrame Desktop GUI (ala JFrame): Win32, GTK3/X11, Headless
-        |
-        v
-[Fase 14-15: v4.1-5.0] DAP, Extensions, WS/TLS, Native FFI, Bundler, Rilis v5.0.0
+```mermaid
+flowchart TD
+  F0["Fase 0 (v0.1.x): CLI, Build C11 Ketat, Diagnostik ASCII"] --> F1["Fase 1 (v0.2.x): Lexer line:col, Parser Recursive-Descent, AST"]
+  F1 --> F2["Fase 2 (v0.3.x): Tipe Data, Scope, Operator, Evaluator"]
+  F2 --> F3["Fase 3 (v0.4.x): print/println, Input stdin, REPL"]
+  F3 --> F4["Fase 4 (v0.5.x): if/else, ternary, switch, Loops"]
+  F4 --> F5["Fase 5 (v0.6-0.7): Fungsi, Koleksi, Stdlib, try/catch"]
+  F5 --> F6["Fase 6 (v0.8-0.9): Import, File I/O, Struct, JSON C11"]
+  F6 --> F7["Fase 7 (v1.0.0): Rilis Stabil Bahasa Inti Terminal"]
+  F7 --> F8["Fase 8 (v1.1-1.5): HTTP/1.1 Server, Route .zvk, /_debug"]
+  F8 --> F9["Fase 9 (v1.6-2.0): .env, Test Runner, VM Subset, v2.0.0"]
+  F9 --> F10["Fase 10-11 (v2.1-3.0): Middleware, epoll/WSAPoll, .zbc, Pkg, LSP v2, v3.0.0"]
+  F10 --> F12["Fase 12-13 (v3.1-4.0): ZFrame GUI (Win32, GTK3, Headless)"]
+  F12 --> F14["Fase 14-15 (v4.1-5.0): DAP, Extensions, WS/TLS, FFI, Bundler, v5.0.0"]
 ```
 
 ---
@@ -112,7 +88,7 @@ Hasil audit repo menunjukkan bahwa sintaks `.zvk` yang sudah ada di `examples/ap
 | `v2.0.0` | Fase 9 | Hardening & Rilis v2 | Audit keamanan HTTP/parser, soak test, rilis stabil bahasa + backend | 7 | `[Done]` |
 
 
-> Catatan status implementasi `v2.0.0`: hampir seluruh fitur inti (`v0.1.0` sampai `v2.0.0`) sudah diimplementasikan dan lolos `make test`, `make e2e` (12 suite), ASan/UBSan, dan Valgrind 0 leak. Tiga versi ditandai `[Partial]` karena memakai implementasi ringkas: `v1.4.0` (logging ASCII & `/_debug` ber-flag `--debug` aktif, hook middleware `.zvk` belum terhubung), `v1.8.0` (loop HTTP masih blocking `accept()`, belum `epoll()`), dan `v1.9.0` (`--vm` baru mencakup subset ekspresi + `print`/`println`, belum serialisasi `.zbc` ke disk).
+> Catatan status implementasi `v3.0.0`: seluruh fitur inti (`v0.1.0` sampai `v3.0.0`) sudah selesai dan lolos `make test`, `make e2e` (`12/12`), `test_vm_parity.sh` (`20/20`), `test_lsp.py`, ASan/UBSan, dan Valgrind `0 leak`. Tiga item yang sempat berstatus `[Partial]` pada `v2.0.0` (`v1.4.0` middleware `.zvk`, `v1.8.0` event loop non-blocking `epoll`/`WSAPoll`, dan `v1.9.0` bytecode VM penuh + format `.zbc` di disk) sudah ditutup penuh pada `v2.1.0` sampai `v2.3.0`. Catatan refactor: 8 file sumber saat ini melebihi batas `300 LOC` dan dijadwalkan untuk dipecah sebelum/di awal Fase 12 (`v3.1.0`).
 
 Catatan status kode saat ini: prototype HTTP `v0.6.4` di repo (`main.c`, `compiler/`, `runtime/http.*`, `vm/`, `examples/api.zvk`) berstatus **`[Legacy-HTTP]`**. Lihat bagian **Strategi Rekonsiliasi Prototype HTTP `v0.6.x`** di bawah.
 
@@ -1906,7 +1882,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.4.0`: Middleware Pipeline, Logging ASCII & Endpoint `/_debug`
 
-1. **Identitas Versi:** `v1.4.0` | Fase 8 | `[Partial]` | Dependensi: `v1.3.0`.
+1. **Identitas Versi:** `v1.4.0` | Fase 8 | `[Done]` (dituntaskan di `v2.1.0`) | Dependensi: `v1.3.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memindahkan fitur logging ASCII dan `/_debug` dari `legacy/http-v0.6.4` dengan mekanisme keamanan eksplisit (aktif hanya saat flag `--debug`), serta menambahkan hook middleware `before`/`after`.
    - In Scope: `include/http_log.h`, `src/http_log.c`, built-in `http_use_before(fn)` / `http_use_after(fn)`, endpoint `/_debug` hanya aktif bila `--debug` diberikan di CLI.
@@ -2095,7 +2071,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.8.0`: Non-Blocking I/O Loop (`epoll`) & Worker Konkurensi Terbatas
 
-1. **Identitas Versi:** `v1.8.0` | Fase 9 | `[Partial]` | Dependensi: `v1.7.0`.
+1. **Identitas Versi:** `v1.8.0` | Fase 9 | `[Done]` (dituntaskan di `v2.2.0`) | Dependensi: `v1.7.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: meningkatkan throughput HTTP server dari blocking `accept()` tunggal ke I/O multiplexing `epoll()` Linux dengan batas koneksi dan timeout idle agar satu klien lambat tidak memblokir klien lain.
    - In Scope: `include/http_loop.h`, `src/http_loop.c`, `epoll_create1`/`epoll_ctl`/`epoll_wait`, `O_NONBLOCK`, idle timeout 5 detik, batas koneksi simultan (default 256).
@@ -2139,7 +2115,7 @@ Fase ini memigrasikan fitur dari arsip `legacy/http-v0.6.4` ke atas runtime baha
 
 ### `v1.9.0`: Compiler & Bytecode VM Stack-Based (`.zbc`)
 
-1. **Identitas Versi:** `v1.9.0` | Fase 9 | `[Partial]` | Dependensi: `v1.8.0`.
+1. **Identitas Versi:** `v1.9.0` | Fase 9 | `[Done]` (dituntaskan di `v2.3.0`) | Dependensi: `v1.8.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: merancang ulang `vm/` dari nol (menggantikan prototipe stale di `legacy/http-v0.6.4`) untuk mengkompilasi AST inti menjadi bytecode stack-based dan membandingkan performa terhadap tree-walk evaluator.
    - In Scope: `include/bytecode.h`, `src/bc_compiler.c`, `include/vm.h`, `src/vm.c`, serialisasi file `.zbc` dengan magic header + versi, flag `--vm` untuk menjalankan melalui VM.
@@ -2365,7 +2341,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.1.0`: Middleware HTTP `.zvk` (`before`/`after`), Header & Cookie API
 
-1. **Identitas Versi:** `v2.1.0` | Fase 10 | `[Planned]` | Dependensi: `v2.0.1`.
+1. **Identitas Versi:** `v2.1.0` | Fase 10 | `[Done]` | Dependensi: `v2.0.1`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menutup item `[Partial]` `v1.4.0` dengan menyambungkan hook middleware `.zvk` (`http_use`) ke alur request/response serta menyediakan pembacaan header dan cookie.
    - In Scope: `http_use(fn_name)`, short-circuit response dari middleware `before`, modifikasi header respons (`headers` map di return value), parsing `req["headers"]` dan `req["cookies"]`, helper `http_cors(origin)`, serta pemecahan `src/http_server.c` agar kembali `<= 300 LOC`.
@@ -2425,7 +2401,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.2.0`: Event Loop Non-Blocking (`epoll` Linux + `WSAPoll` Windows)
 
-1. **Identitas Versi:** `v2.2.0` | Fase 10 | `[Planned]` | Dependensi: `v2.1.0`.
+1. **Identitas Versi:** `v2.2.0` | Fase 10 | `[Done]` | Dependensi: `v2.1.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menutup item `[Partial]` `v1.8.0` dengan mengganti blocking `accept()` menjadi I/O multiplexing non-blocking lintas OS (`epoll` di Linux, `WSAPoll` di Windows) dengan idle timeout dan batas koneksi.
    - In Scope: `include/http_loop.h`, `src/http_loop_linux.c`, `src/http_loop_win.c`, state machine baca/tulis per koneksi, idle timeout 5 detik, batas default 256 koneksi (opsi `--max-conns`).
@@ -2475,7 +2451,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.3.0`: Bytecode VM Penuh, Closure (`OP_CLOSURE`) & Format Disk `.zbc`
 
-1. **Identitas Versi:** `v2.3.0` | Fase 10 | `[Planned]` | Dependensi: `v2.2.0`.
+1. **Identitas Versi:** `v2.3.0` | Fase 10 | `[Done]` | Dependensi: `v2.2.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: menutup item `[Partial]` `v1.9.0` dengan memperluas compiler & VM bytecode agar mencakup seluruh bahasa inti (`let`/`const`, `if`/`else`, `switch`, loop, fungsi, rekursi, array, map, `try`/`catch`), **anonymous `fn` + lexical closure (upvalue)** sebagai fondasi callback `ZFrame`, tabel nomor baris RLE `.zbc` (fondasi stack trace `v2.5.0` & DAP `v4.1.0`), serta serialisasi file `.zbc`.
    - In Scope: `include/bytecode.h`, `src/bc_compiler.c`, `src/bc_compiler_stmt.c`, `src/bc_serial.c`, `src/closure.c`, `src/vm.c`, dukungan `TYPE_FUNC` closure di tree-walk evaluator & VM, subcommand `zevqir compile <file.zvk> -o <out.zbc>`, eksekusi `zevqir run <file.zbc>`, suite parity tree-walk vs VM.
@@ -2497,7 +2473,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 4. **Spesifikasi Teknis Mendalam:**
    - EBNF tambahan: `fn_expr = "fn" "(" [ param_list ] ")" [ "->" type_name ] block ;` (menghasilkan nilai `TYPE_FUNC` / `ZClosure`).
    - Upvalue semantics: variabel lokal yang ditangkap closure dipindah dari stack slot ke heap (`close_upvalues`) saat frame keluar sehingga `let n = 0; let inc = fn() { n = n + 1; return n; };` tetap valid di tree-walk maupun `.zbc`.
-   - Format header `.zbc` (24 byte): magic `"ZVBC"` (4B), `uint16_t format_ver = 1`, `uint16_t flags`, `uint32_t const_count`, `uint32_t code_len`, `uint32_t file_count`, `uint32_t line_run_count`, diikuti CRC32 sederhana.
+   - Format header `.zbc` aktual (`ZEVQIR_ZBC_HEADER_SIZE = 28` byte): magic `"ZVBC"` (4B), `uint16_t format_ver = 1`, `uint16_t flags`, `uint32_t const_count`, `uint32_t funcs[0].code_len`, `uint32_t file_count`, `uint32_t funcs[0].line_run_count`, dan `uint32_t crc32` pada offset `24..27`.
    - Tabel baris RLE (`BcLineRun { uint32_t ip_end; uint16_t line; uint16_t file_idx; }`) disimpan langsung di `.zbc` sejak `v2.3.0` agar `v2.5.0` (stack trace) dan `v4.1.0` (DAP `dap_on_line`) tidak memicu perubahan breaking format `.zbc`.
    - Keamanan deserialisasi: tolak file jika magic/versi salah, `code_len > 32 MiB`, `file_idx >= file_count`, atau ada jump target `>= code_len` / index konstanta out-of-bounds.
    - Edge case wajib: stack overflow (> 1024 frame) dan stack underflow mengembalikan `DIAG_RUNTIME` tanpa crash; `try`/`finally` tetap berjalan saat terjadi `return` atau `throw` di dalam blok `try`; closure yang menangkap variabel dalam loop per-iterasi tidak saling menimpa setelah frame ditutup.
@@ -2537,7 +2513,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.4.0`: Stdlib Produktivitas (`datetime`, `path_*`, `fs_*`, `glob`/`regex`, `os_*`)
 
-1. **Identitas Versi:** `v2.4.0` | Fase 10 | `[Planned]` | Dependensi: `v2.3.0`.
+1. **Identitas Versi:** `v2.4.0` | Fase 10 | `[Done]` | Dependensi: `v2.3.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: melengkapi built-in standar agar Zevqir nyaman dipakai untuk skrip otomasi CLI lintas Linux dan Windows tanpa harus shell-out.
    - In Scope: `time_now_ms()`, `date_format(ts, fmt)`, `path_join`, `path_dir`, `path_base`, `path_ext`, `fs_list(dir)`, `fs_mkdir(dir)`, `fs_remove(path)`, `str_match(text, pattern)` (glob + regex subset deterministik), `os_args()`, `os_platform()`.
@@ -2591,7 +2567,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.5.0`: Diagnostik Lanjutan, Lint Statis & Output `--json`
 
-1. **Identitas Versi:** `v2.5.0` | Fase 10 | `[Planned]` | Dependensi: `v2.4.0`.
+1. **Identitas Versi:** `v2.5.0` | Fase 10 | `[Done]` | Dependensi: `v2.4.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: meningkatkan kualitas pengalaman debugging dan integrasi editor/CI dengan stack trace lengkap, pemeriksaan lint statis di `zevqir check`, dan mode output `--json`.
    - In Scope: stack trace `file:line:col` di setiap frame, lint warnings (`unused_var`, `unused_fn`, `unreachable_code`, `shadow_param`), flag `--json` untuk `check`/`test`, flag `--deny-warnings` untuk CI.
@@ -2643,7 +2619,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.6.0`: Package Manager Lokal (`zevqir.toml`, `zevqir.lock`, `zevqir add`)
 
-1. **Identitas Versi:** `v2.6.0` | Fase 11 | `[Planned]` | Dependensi: `v2.5.0`.
+1. **Identitas Versi:** `v2.6.0` | Fase 11 | `[Done]` | Dependensi: `v2.5.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: memungkinkan proyek `.zvk` multi-file mengelola dependensi secara deterministik melalui manifest `zevqir.toml` dan lockfile `zevqir.lock`.
    - In Scope: parser TOML subset untuk `zevqir.toml`, subcommand `zevqir init`, `zevqir add <name> --path <dir> | --git <url>@<rev>`, `zevqir install`, `zevqir list`, resolusi `import "pkg:<name>"` di `eval_import`, cache lokal `~/.zevqir/pkg`.
@@ -2692,7 +2668,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.7.0`: Ekstensi Zed & VS Code v1.5 (WASM LSP Adapter & `redactions.scm`)
 
-1. **Identitas Versi:** `v2.7.0` | Fase 11 | `[Planned]` | Dependensi: `v2.6.0`.
+1. **Identitas Versi:** `v2.7.0` | Fase 11 | `[Done]` | Dependensi: `v2.6.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengeksekusi item tertunda di `docs/EXTENSION_NEXT_PLAN.md` sehingga ekstensi Zed otomatis menyalakan `zevqir lsp` dan menyamarkan literal sensitif saat kolaborasi, sekaligus menyelaraskan ekstensi VS Code dengan keyword `v2.x`.
    - In Scope: crate Rust `extensions/zevqir-zed/Cargo.toml` + `src/lib.rs` (`zed_extension_api` `wasm32-wasip1`), `extension.toml` `[language_servers.zevqir]`, `redactions.scm`, update `syntaxes/zevqir.tmLanguage.json` & `snippets/zevqir.json` untuk stdlib `v2.4.0`.
@@ -2741,7 +2717,8 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.8.0`: LSP v2 (`zevqir lsp`): Semantic Tokens, Signature Help, Rename & Workspace Diagnostics
 
-1. **Identitas Versi:** `v2.8.0` | Fase 11 | `[Planned]` | Dependensi: `v2.7.0`.
+1. **Identitas Versi:** `v2.8.0` | Fase 11 | `[Done]` | Dependensi: `v2.7.0`.
+   > Catatan aktual `v2.8.0`/`v3.0.0`: `signatureHelpProvider` dan stub handler-nya dihapus saat audit kode (ditunda ke rilis berikutnya) agar server hanya mengiklankan kapabilitas yang aktif penuh (`documentSymbol`, `formatting`, `rename`, `semanticTokens/full`). Buffer respons memakai `LspBuf` dinamis berbasis `realloc` di `src/lsp_features.c` (`src/lsp_index.c` tidak dibuat; resolusi dilakukan langsung di `src/lsp.c` + `src/lsp_features.c`).
 2. **Tujuan & Batas Scope:**
    - Tujuan: menaikkan `zevqir lsp` dari proto minimal menjadi language server harian yang mendukung refactor, format otomatis, dan navigasi lintas file `import`.
    - In Scope: multi-dokumen cache, `textDocument/formatting`, `textDocument/signatureHelp`, `textDocument/rename`, `textDocument/documentSymbol`, `textDocument/semanticTokens/full`, diagnostik lintas `import`, lint warning dari `src/lint.c`.
@@ -2789,7 +2766,7 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v2.9.0`: HTTP Client, Adapter SQLite Opsional & Generator Dokumentasi (`zevqir doc`)
 
-1. **Identitas Versi:** `v2.9.0` | Fase 11 | `[Planned]` | Dependensi: `v2.8.0`.
+1. **Identitas Versi:** `v2.9.0` | Fase 11 | `[Done]` | Dependensi: `v2.8.0`.
 2. **Tujuan & Batas Scope:**
    - Tujuan: melengkapi kebutuhan aplikasi backend penuh dengan HTTP client keluar, penyimpanan SQLite (parameterized query anti-SQLi), dan dokumentasi otomatis dari komentar `///`.
    - In Scope: `http_get(url, headers)` / `http_post(url, body, headers)` (HTTP/1.1 plaintext lintas POSIX/Winsock2), `db_open`/`db_exec`/`db_query`/`db_close` (build flag opsional `WITH_SQLITE=1` agar build core tetap zero-dep), `zevqir doc <path> -o <out.md>`.
@@ -2840,7 +2817,8 @@ Aturan kenaikan versi pada lanjutan ini bersifat **berurutan penuh tanpa melompa
 
 ### `v3.0.0`: Rilis Stabil Runtime v3 (Semua `[Partial]` Tertutup, `.zbc` + LSP v2 + Pkg)
 
-1. **Identitas Versi:** `v3.0.0` | Fase 11 | `[Planned]` | Dependensi: `v2.9.0`.
+1. **Identitas Versi:** `v3.0.0` | Fase 11 | `[Done]` | Dependensi: `v2.9.0`.
+   > Catatan teknis pasca-`v3.0.0` (pra-Fase 12 `v3.1.0`): lakukan refactor pemecahan 8 file `src/*.c` yang saat ini melebihi batas `300 LOC`: `src/parser.c` (445), `src/vm.c` (423), `src/eval.c` (410), `src/bc_compiler_stmt.c` (354), `src/ast.c` (351), `src/eval_fn.c` (325), `src/lsp.c` (318), dan `src/bc_serial.c` (304).
 2. **Tujuan & Batas Scope:**
    - Tujuan: mengunci stabilitas runtime CLI/Backend v3 dengan semua `[Partial]` dari `v2.0.0` sudah tertutup penuh (`middleware`, `epoll`/`WSAPoll`, `.zbc` parity 100%, LSP v2, package manager, stdlib lengkap).
    - In Scope: update `docs/LANGUAGE_SPEC.md` (v3), `README.md`, `CHANGELOG.md`, `docs/SECURITY.md`, audit sanitizer penuh (`ASan`/`UBSan`/Valgrind), soak test `v3`, dan paket rilis CI Windows + Linux (plus macOS CLI optional job).
